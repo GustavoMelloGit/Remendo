@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Chamado pelo semantic-release (prepareCmd) com a versão calculada pelos commits.
-# Gera build/Remendo-<versão>.zip assinado com EdDSA e o build/appcast.xml apontando pra ele.
+# Gera build/Remendo-<versão>.zip assinado com EdDSA, o build/appcast.xml apontando pra ele (os dois
+# são do Sparkle) e o build/Remendo.pkg, que é o que as pessoas baixam pra instalar.
 # O 2º argumento são as release notes (markdown) em base64; o Sparkle renderiza nativo.
 #   SPARKLE_PRIVATE_KEY=... scripts/package-release.sh 1.2.3 [notas-em-base64]
 set -euo pipefail
@@ -15,6 +16,7 @@ NOTES=$(echo "${2:-}" | base64 --decode | sed '1{/^#/d;}')
 
 VERSION="$VERSION" ./build.sh
 ditto -c -k --keepParent build/Remendo.app "$ZIP"
+scripts/package-installer.sh
 
 SIG=$(echo "$SPARKLE_PRIVATE_KEY" | .build/artifacts/sparkle/Sparkle/bin/sign_update --ed-key-file - "$ZIP")
 

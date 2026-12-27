@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+    <title>Remendo</title>
+    <!-- O binário é só arm64. Declarar isso barra Macs Intel e evita o pedido de Rosetta. -->
+    <options customize="never" require-scripts="false" hostArchitectures="arm64" rootVolumeOnly="true"/>
+    <domains enable_anywhere="false" enable_currentUserHome="false" enable_localSystem="true"/>
+    <allowed-os-versions>
+        <os-version min="13.0"/>
+    </allowed-os-versions>
+    <conclusion file="conclusion.html" mime-type="text/html"/>
+    <choices-outline>
+        <line choice="app"/>
+    </choices-outline>
+    <choice id="app" title="Remendo">
+        <pkg-ref id="com.gustavo.remendo.pkg"/>
+    </choice>
+    <pkg-ref id="com.gustavo.remendo.pkg">app.pkg</pkg-ref>
+</installer-gui-script>

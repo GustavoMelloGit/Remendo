@@ -1,7 +1,7 @@
 # Semantic release: a versão sai das mensagens de commit desde a última tag.
 #   fix: -> patch   feat: -> minor   feat!: / BREAKING CHANGE -> major
 # Commits de outros tipos (chore:, docs:...) não geram release.
-# Cada release leva o Remendo.app zipado + appcast.xml (lido pelo Sparkle no app).
+# Cada release leva o Remendo.pkg (instalador) e, pro Sparkle, o Remendo.app zipado + appcast.xml.
 name: Release
 
 on:

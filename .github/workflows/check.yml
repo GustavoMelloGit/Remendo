@@ -32,3 +32,12 @@ jobs:
 
       - name: App assinado
         run: ./build.sh && codesign -dr - build/Remendo.app
+
+      # Instala de verdade: o app tem que chegar íntegro e pertencer ao usuário, não ao root,
+      # senão o Sparkle pede senha em toda atualização.
+      - name: Instalador
+        run: |
+          scripts/package-installer.sh
+          sudo installer -pkg build/Remendo.pkg -target /
+          codesign --verify --deep --strict /Applications/Remendo.app
+          test "$(stat -f %Su /Applications/Remendo.app/Contents/MacOS/Remendo)" = "$(stat -f %Su /dev/console)"
