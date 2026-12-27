@@ -21,7 +21,7 @@ pkgbuild --analyze --root "$WORK/root" "$WORK/components.plist"
 pkgbuild --root "$WORK/root" --component-plist "$WORK/components.plist" \
     --scripts Support/installer/scripts --install-location /Applications \
     --identifier com.gustavo.remendo.pkg --version "$VERSION" "$WORK/app.pkg"
-productbuild --distribution Support/installer/distribution.xml --resources Support/installer \
+productbuild --distribution Support/installer/distribution.xml --resources Support/installer/resources \
     --package-path "$WORK" build/Remendo.pkg
 
 echo "Pronto: build/Remendo.pkg"

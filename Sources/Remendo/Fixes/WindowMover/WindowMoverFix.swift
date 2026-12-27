@@ -4,9 +4,9 @@ import SwiftUI
 
 /// Fix 2: um atalho manda a janela da frente pra tela vizinha, na direção da seta.
 final class WindowMoverFix: Fix {
-    let title = "Mover entre telas"
+    let title = String(localized: "Move between displays")
     let symbol = "display.2"
-    let summary = "Um atalho manda a janela da frente pra tela vizinha, na direção da seta."
+    let summary = String(localized: "A shortcut sends the frontmost window to the neighboring display, in the direction of the arrow.")
 
     static let defaultShortcuts: [Direction: Shortcut] = [
         .left: Shortcut(keyCode: kVK_LeftArrow, modifiers: [.command, .option], key: "←"),

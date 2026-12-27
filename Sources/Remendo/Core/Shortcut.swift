@@ -49,13 +49,14 @@ struct Shortcut: Codable, Equatable {
         if flags.contains(.option) { text += "⌥" }
         if flags.contains(.shift) { text += "⇧" }
         if flags.contains(.command) { text += "⌘" }
-        return text + key
+        // O nome guardado da tecla está na língua de quando o atalho foi gravado.
+        return text + (Self.specialKeys[Int(keyCode)] ?? key)
     }
 
     /// Teclas cujo caractere não serve pra mostrar.
     private static let specialKeys: [Int: String] = [
         kVK_LeftArrow: "←", kVK_RightArrow: "→", kVK_UpArrow: "↑", kVK_DownArrow: "↓",
-        kVK_Return: "↩", kVK_Tab: "⇥", kVK_Space: "Espaço", kVK_ForwardDelete: "⌦",
+        kVK_Return: "↩", kVK_Tab: "⇥", kVK_Space: String(localized: "Space"), kVK_ForwardDelete: "⌦",
         kVK_Home: "↖", kVK_End: "↘", kVK_PageUp: "⇞", kVK_PageDown: "⇟",
         kVK_F1: "F1", kVK_F2: "F2", kVK_F3: "F3", kVK_F4: "F4", kVK_F5: "F5", kVK_F6: "F6",
         kVK_F7: "F7", kVK_F8: "F8", kVK_F9: "F9", kVK_F10: "F10", kVK_F11: "F11", kVK_F12: "F12",

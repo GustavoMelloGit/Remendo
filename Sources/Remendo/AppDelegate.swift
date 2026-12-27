@@ -54,17 +54,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         menu.addItem(.separator())
 
-        let login = ActionMenuItem("Abrir ao iniciar sessão") {
+        let login = ActionMenuItem(String(localized: "Open at login")) {
             Self.toggleLaunchAtLogin()
         }
         login.state = SMAppService.mainApp.status == .enabled ? .on : .off
         menu.addItem(login)
 
-        menu.addItem(ActionMenuItem("Procurar atualizações…") { [updater] in
+        menu.addItem(ActionMenuItem(String(localized: "Check for updates…")) { [updater] in
             updater.checkForUpdates()
         })
 
-        menu.addItem(ActionMenuItem("Sair", key: "q") {
+        menu.addItem(ActionMenuItem(String(localized: "Quit"), key: "q") {
             NSApp.terminate(nil)
         })
     }
@@ -72,8 +72,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// Não aparece (o app não tem Dock), mas é ele que faz ⌘W e ⌘Q funcionarem na janela.
     private static func makeMainMenu() -> NSMenu {
         let appMenu = NSMenu()
-        appMenu.addItem(withTitle: "Fechar janela", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
-        appMenu.addItem(withTitle: "Sair", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(withTitle: String(localized: "Close window"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        appMenu.addItem(withTitle: String(localized: "Quit"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
 
         let appItem = NSMenuItem()
         appItem.submenu = appMenu

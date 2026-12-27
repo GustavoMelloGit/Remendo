@@ -15,12 +15,12 @@ struct LinkRouterSettingsView: View {
         Group {
             Section {
                 Toggle(isOn: $routerEnabled) {
-                    Caption("Abrir no navegador que já está aberto",
-                            detail: "Desligado, todo link vai pro navegador padrão.")
+                    Caption("Open in the browser that's already open",
+                            detail: "When off, every link goes to the default browser.")
                 }
 
                 if browsers.isEmpty {
-                    LabeledContent("Navegador padrão", value: "Nenhum navegador encontrado")
+                    LabeledContent("Default browser", value: String(localized: "No browser found"))
                 } else {
                     Picker(selection: $preferredBrowser) {
                         ForEach(browsers, id: \.bundleID) { browser in
@@ -32,37 +32,37 @@ struct LinkRouterSettingsView: View {
                             .tag(Optional(browser.bundleID))
                         }
                     } label: {
-                        Caption("Navegador padrão",
-                                detail: "Pro sistema, o navegador passa a ser o Remendo. O seu fica guardado aqui.")
+                        Caption("Default browser",
+                                detail: "To the system, Remendo becomes the browser. Yours is stored here.")
                     }
                 }
             }
 
-            Section("Navegador do sistema") {
+            Section("System browser") {
                 if isReceivingLinks {
                     Label {
-                        Text("O Remendo está recebendo os links")
+                        Text("Remendo is receiving links")
                     } icon: {
                         Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
                     }
                 } else {
                     LabeledContent {
-                        Button("Receber os links…") {
+                        Button("Receive links…") {
                             fix.becomeSystemDefault { refresh() }
                         }
                     } label: {
-                        Caption("O Remendo não está recebendo os links",
-                                detail: "Sem isso, os links vão direto pro navegador do sistema.")
+                        Caption("Remendo isn't receiving links",
+                                detail: "Without this, links go straight to the system browser.")
                     }
                 }
             }
 
             if routerEnabled {
-                Section("Pra onde vai cada link") {
-                    LabeledContent("Nenhum navegador aberto", value: "Navegador padrão")
-                    LabeledContent("Só um aberto", value: "Ele mesmo")
-                    LabeledContent("Vários, e o padrão é um deles", value: "Navegador padrão")
-                    LabeledContent("Vários, sem o padrão", value: "O usado por último")
+                Section("Where each link goes") {
+                    LabeledContent("No browser open", value: String(localized: "Default browser"))
+                    LabeledContent("Only one open", value: String(localized: "That one"))
+                    LabeledContent("Several, including the default", value: String(localized: "Default browser"))
+                    LabeledContent("Several, without the default", value: String(localized: "The last one used"))
                 }
             }
         }

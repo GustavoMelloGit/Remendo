@@ -2,10 +2,10 @@ import SwiftUI
 
 /// Título com uma linha de explicação embaixo, pros ajustes dos fixes.
 struct Caption: View {
-    let title: String
-    let detail: String
+    let title: LocalizedStringKey
+    let detail: LocalizedStringKey
 
-    init(_ title: String, detail: String) {
+    init(_ title: LocalizedStringKey, detail: LocalizedStringKey) {
         self.title = title
         self.detail = detail
     }
