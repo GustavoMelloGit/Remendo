@@ -1,0 +1,57 @@
+/* Português. A chave é o texto em inglês que está no código; sem tradução aqui, aparece ela. */
+
+/* AppDelegate.swift */
+"Open at login" = "Abrir ao iniciar sessão";
+"Check for updates…" = "Procurar atualizações…";
+"Quit" = "Sair";
+"Close window" = "Fechar janela";
+
+/* Core/Shortcut.swift */
+"Space" = "Espaço";
+
+/* Core/ShortcutRecorder.swift */
+"Press the shortcut…" = "Aperte o atalho…";
+"None" = "Nenhum";
+
+/* Fixes/WindowMover/WindowMoverFix.swift */
+"Move between displays" = "Mover entre telas";
+"A shortcut sends the frontmost window to the neighboring display, in the direction of the arrow." = "Um atalho manda a janela da frente pra tela vizinha, na direção da seta.";
+
+/* Fixes/LinkRouter/LinkRouterFix.swift */
+"Link router" = "Roteador de links";
+"Sends each link to the browser that makes sense, not always the default." = "Manda cada link pro navegador que faz sentido, não sempre pro padrão.";
+
+/* Fixes/WindowMover/WindowMoverSettingsView.swift */
+"Move with a shortcut" = "Mover com atalho";
+"While on, these shortcuts don't reach other apps." = "Enquanto ligado, esses atalhos não chegam nos outros apps.";
+"Accessibility" = "Acessibilidade";
+"Remendo can move windows" = "O Remendo pode mover as janelas";
+"Allow…" = "Permitir…";
+"Remendo can't move windows" = "O Remendo não pode mover as janelas";
+"If it already shows as on there, remove it (−) and allow it again." = "Se ele já aparece ligado lá, remova (−) e permita de novo.";
+"Shortcuts" = "Atalhos";
+"Click and press the shortcut. Esc cancels, ⌫ clears." = "Clique e aperte o atalho. Esc cancela, ⌫ apaga.";
+"Restore defaults" = "Restaurar padrões";
+"Display on the left" = "Tela da esquerda";
+"Display on the right" = "Tela da direita";
+"Display above" = "Tela de cima";
+"Display below" = "Tela de baixo";
+
+/* Fixes/LinkRouter/LinkRouterSettingsView.swift */
+"Open in the browser that's already open" = "Abrir no navegador que já está aberto";
+"When off, every link goes to the default browser." = "Desligado, todo link vai pro navegador padrão.";
+"Default browser" = "Navegador padrão";
+"No browser found" = "Nenhum navegador encontrado";
+"To the system, Remendo becomes the browser. Yours is stored here." = "Pro sistema, o navegador passa a ser o Remendo. O seu fica guardado aqui.";
+"System browser" = "Navegador do sistema";
+"Remendo is receiving links" = "O Remendo está recebendo os links";
+"Receive links…" = "Receber os links…";
+"Remendo isn't receiving links" = "O Remendo não está recebendo os links";
+"Without this, links go straight to the system browser." = "Sem isso, os links vão direto pro navegador do sistema.";
+"Where each link goes" = "Pra onde vai cada link";
+"No browser open" = "Nenhum navegador aberto";
+"Only one open" = "Só um aberto";
+"That one" = "Ele mesmo";
+"Several, including the default" = "Vários, e o padrão é um deles";
+"Several, without the default" = "Vários, sem o padrão";
+"The last one used" = "O usado por último";

@@ -4,9 +4,9 @@ import os
 
 /// Fix 1: manda cada link pro navegador que faz sentido, não sempre pro padrão.
 final class LinkRouterFix: Fix {
-    let title = "Roteador de links"
+    let title = String(localized: "Link router")
     let symbol = "arrow.triangle.branch"
-    let summary = "Manda cada link pro navegador que faz sentido, não sempre pro padrão."
+    let summary = String(localized: "Sends each link to the browser that makes sense, not always the default.")
 
     private let tracker = BrowserActivityTracker()
     private let log = Logger(subsystem: "com.gustavo.remendo", category: "LinkRouter")

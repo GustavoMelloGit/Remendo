@@ -15,26 +15,26 @@ struct WindowMoverSettingsView: View {
         Group {
             Section {
                 Toggle(isOn: $enabled) {
-                    Caption("Mover com atalho",
-                            detail: "Enquanto ligado, esses atalhos não chegam nos outros apps.")
+                    Caption("Move with a shortcut",
+                            detail: "While on, these shortcuts don't reach other apps.")
                 }
             }
 
-            Section("Acessibilidade") {
+            Section("Accessibility") {
                 if isTrusted {
                     Label {
-                        Text("O Remendo pode mover as janelas")
+                        Text("Remendo can move windows")
                     } icon: {
                         Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
                     }
                 } else {
                     LabeledContent {
-                        Button("Permitir…") {
+                        Button("Allow…") {
                             AXWindow.requestAccess()
                         }
                     } label: {
-                        Caption("O Remendo não pode mover as janelas",
-                                detail: "Se ele já aparece ligado lá, remova (−) e permita de novo.")
+                        Caption("Remendo can't move windows",
+                                detail: "If it already shows as on there, remove it (−) and allow it again.")
                     }
                 }
             }
@@ -46,13 +46,13 @@ struct WindowMoverSettingsView: View {
                     }
                 }
             } header: {
-                Text("Atalhos")
+                Text("Shortcuts")
             } footer: {
                 HStack {
-                    Text("Clique e aperte o atalho. Esc cancela, ⌫ apaga.")
+                    Text("Click and press the shortcut. Esc cancels, ⌫ clears.")
                         .foregroundStyle(.secondary)
                     Spacer()
-                    Button("Restaurar padrões") {
+                    Button("Restore defaults") {
                         save(WindowMoverFix.defaultShortcuts)
                     }
                 }
@@ -110,12 +110,12 @@ struct WindowMoverSettingsView: View {
 }
 
 private extension Direction {
-    var screenName: String {
+    var screenName: LocalizedStringKey {
         switch self {
-        case .left: "Tela da esquerda"
-        case .right: "Tela da direita"
-        case .up: "Tela de cima"
-        case .down: "Tela de baixo"
+        case .left: "Display on the left"
+        case .right: "Display on the right"
+        case .up: "Display above"
+        case .down: "Display below"
         }
     }
 }

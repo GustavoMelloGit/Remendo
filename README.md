@@ -1,121 +1,138 @@
 # Remendo
 
-App de barra de menus pro macOS com correções pequenas do dia a dia.
-Requer macOS 13 ou mais novo.
+A macOS menu bar app with small fixes for everyday annoyances.
+
+Available in English and Portuguese. It follows your Mac's language, and uses English for any other.
 
 ## Fixes
 
-### 1. Roteador de links
+Each fix has its own page in the settings window. To open it, use the menu bar icon or open Remendo again from Finder or Spotlight.
 
-Quando você clica num link em qualquer app, o Remendo decide pra qual navegador ele vai:
+### 1. Link router
 
-1. Nenhum navegador aberto → abre no seu navegador padrão.
-2. Só um aberto → abre nele.
-3. Mais de um aberto e o padrão está entre eles → abre no padrão.
-4. Mais de um aberto e o padrão não está → abre no que você usou por último.
+When you click a link in any app, Remendo decides which browser it goes to:
 
-Pra isso funcionar, o Remendo vira o "navegador" do sistema e repassa cada link.
-O seu navegador padrão de verdade fica guardado dentro do Remendo (menu → Roteador de links… → Navegador padrão).
+1. No browser open → opens in your default browser.
+2. Only one open → opens in that one.
+3. More than one open, including the default → opens in the default.
+4. More than one open, but not the default → opens in the one you used last.
 
-### 2. Mover entre telas
+For this to work, Remendo becomes the system "browser" and forwards each link.
+Your actual default browser is stored inside Remendo (menu → **Link router…** → **Default browser**).
 
-⌥⌘ + seta manda a janela da frente pra tela vizinha naquela direção.
-Janela maximizada continua maximizada; as outras mantêm o tamanho e a posição relativa na tela.
-Os atalhos mudam em menu → Mover entre telas….
+### 2. Move between displays
 
-Precisa da permissão de Acessibilidade, que o Remendo pede no primeiro uso.
-Ela fica presa ao certificado de assinatura (veja [Assinatura](#assinatura)).
+⌥⌘ + arrow sends the frontmost window to the neighboring display in that direction.
+A maximized window stays maximized; others keep their size and relative position on the display.
+Change the shortcuts in menu → **Move between displays…**.
 
-## Instalar
+It needs the Accessibility permission, which Remendo asks for on first use.
+The permission is tied to the signing certificate (see [Signing](#signing)).
 
-Baixe o [Remendo.pkg](https://github.com/GustavoMelloGit/Remendo/releases/latest/download/Remendo.pkg) e abra.
-Precisa de um Mac com Apple Silicon.
+## Install
 
-O instalador não é notarizado pela Apple, então o macOS bloqueia a primeira abertura.
-Vá em Ajustes do Sistema → Privacidade e Segurança e clique em **Abrir Mesmo Assim**.
-As atualizações seguintes chegam pelo próprio app, sem passar por isso.
+**You need:** a Mac with Apple Silicon and macOS 13 or later.
 
-Pra instalar a partir do código: `./build.sh install`.
+1. **Download** [Remendo.pkg](https://github.com/GustavoMelloGit/Remendo/releases/latest/download/Remendo.pkg).
+2. **Open it.** macOS says it was *Not Opened*. Click **Done**, not *Move to Trash*.
+3. **Allow it** in System Settings → Privacy & Security → **Open Anyway**.
+4. **Follow the installer.** Remendo opens by itself at the end, as a bandage icon in the menu bar.
 
-Depois, no ícone de curativo na barra de menus, abra **Roteador de links…**:
+> [!NOTE]
+> macOS blocks the installer because it isn't notarized by Apple. You only do this once: updates come through the app.
 
-1. Confira o **Navegador padrão** (ele pega o atual do sistema na primeira vez).
-2. Clique em **Receber os links…** e confirme as duas janelas do macOS.
+### Turn on the link router
 
-Cada fix tem a sua página na janela de ajustes. Ela também abre quando você abre o Remendo de novo pelo Finder ou Spotlight.
+1. Click the bandage icon → **Link router…**.
+2. Check that **Default browser** shows the browser you normally use.
+3. Click **Receive links…** and confirm both macOS dialogs.
 
-Pra desfazer: Ajustes do Sistema → Área de Trabalho e Dock → Navegador padrão.
+To undo: System Settings → Desktop & Dock → Default web browser.
 
-## Atualizações
+### Turn on window moving
 
-O app se atualiza sozinho via [Sparkle](https://sparkle-project.org), lendo o `appcast.xml` da última release.
-Todo push na `main` passa pelo semantic-release, e a versão sai do tipo dos commits:
+1. Press ⌥⌘ + arrow.
+2. Allow Remendo under Accessibility when macOS asks.
+
+### Install from source
+
+```bash
+./build.sh install
+```
+
+## Updates
+
+The app updates itself through [Sparkle](https://sparkle-project.org), reading `appcast.xml` from the latest release.
+Every push to `main` goes through semantic-release, and the version comes from the commit types:
 
 - `fix: ...` → patch (0.2.1 → 0.2.2)
 - `feat: ...` → minor (0.2.1 → 0.3.0)
-- `feat!: ...` ou `BREAKING CHANGE:` no corpo → major (0.2.1 → 1.0.0)
+- `feat!: ...` or `BREAKING CHANGE:` in the body → major (0.2.1 → 1.0.0)
 
-Outros tipos (`chore:`, `docs:`, `refactor:`...) não geram release.
+Other types (`chore:`, `docs:`, `refactor:`...) don't trigger a release.
 
-O workflow `.github/workflows/release.yml` roda o `scripts/package-release.sh`, que compila, assina o zip com a chave EdDSA (secret `SPARKLE_PRIVATE_KEY`)
-e publica a release. A chave privada também fica no Keychain (conta `remendo` do `generate_keys` do Sparkle).
+The `.github/workflows/release.yml` workflow runs `scripts/package-release.sh`, which builds the app and signs the zip with the EdDSA key (`SPARKLE_PRIVATE_KEY` secret),
+then publishes the release. The private key is also in the Keychain (account `remendo` in Sparkle's `generate_keys`).
 
-## Assinatura
+## Signing
 
-O app é assinado com o certificado autoassinado `Remendo` (no Keychain local; no CI, secrets `SIGNING_CERT_P12` em base64 e `SIGNING_CERT_PASSWORD`).
-O macOS prende a permissão de Acessibilidade a esse certificado, então ela sobrevive a builds e atualizações.
+The app is signed with the self-signed `Remendo` certificate (in the local Keychain; on CI, the `SIGNING_CERT_P12` secret, base64-encoded, and `SIGNING_CERT_PASSWORD`).
+macOS ties the Accessibility permission to this certificate, so it survives builds and updates.
 
-- Sem o certificado no Keychain, o `build.sh` assina ad hoc e a permissão se perde a cada build: remova o Remendo da lista (−) e permita de novo. No CI ele falha em vez disso.
-- Trocar o certificado tira a permissão de todos os usuários uma vez. O Sparkle aceita a troca porque a chave EdDSA continua a mesma; trocar os dois juntos quebra as atualizações.
+- Without the certificate in the Keychain, `build.sh` signs ad hoc and the permission is lost on every build: remove Remendo from the list (−) and allow it again. On CI, the build fails instead.
+- Changing the certificate revokes the permission for every user once. Sparkle accepts the change because the EdDSA key stays the same; changing both at once breaks updates.
 
-## Adicionar um fix novo
+## Adding a new fix
 
-1. Crie uma pasta em `Sources/Remendo/Fixes/<NomeDoFix>/`.
-2. Faça uma classe que conforma com `Fix` (`Sources/Remendo/Core/Fix.swift`).
-   O `settingsView()` devolve as seções (`Section`) da página do fix na janela de ajustes.
-3. Registre ela em `AppDelegate.fixes`. Ela ganha um item no menu e uma página na barra lateral.
-4. Regra de decisão vai num `<Nome>Rule.swift` sem AppKit, com testes em `Tests/RemendoTests/`.
+1. Create a folder in `Sources/Remendo/Fixes/<FixName>/`.
+2. Write a class that conforms to `Fix` (`Sources/Remendo/Core/Fix.swift`).
+   `settingsView()` returns the sections (`Section`) of the fix's page in the settings window.
+3. Register it in `AppDelegate.fixes`. It gets a menu item and a page in the sidebar.
+4. Decision logic goes in a `<Name>Rule.swift` without AppKit, with tests in `Tests/RemendoTests/`.
+5. Write the interface text in English and add the Portuguese translation to `Support/pt.lproj/Localizable.strings`.
+   SwiftUI literals are translated automatically; anywhere else, use `String(localized:)`. Without a translation, the English text shows up.
 
-## Testes
+## Tests
 
 ```bash
 swift test
 ```
 
-Rodam em todo PR (`.github/workflows/check.yml`) e antes de cada release.
+They run on every PR (`.github/workflows/check.yml`) and before each release.
 
-## Estrutura
+## Structure
 
 ```
 Sources/Remendo/
-├── RemendoApp.swift          ponto de entrada
-├── AppDelegate.swift         barra de menus e recebimento de links
+├── RemendoApp.swift          entry point
+├── AppDelegate.swift         menu bar and incoming links
 ├── Core/
-│   ├── Fix.swift               protocolo dos fixes + ActionMenuItem
-│   ├── SettingsWindow.swift    janela de ajustes (barra lateral com os fixes)
-│   ├── Settings.swift          preferências (UserDefaults)
-│   ├── Caption.swift           título + explicação, usado nas páginas de ajustes
-│   ├── Shortcut.swift          atalho de teclado (tecla + modificadores)
-│   ├── ShortcutRecorder.swift  botão que grava um atalho
-│   ├── HotKeys.swift           atalhos globais (Carbon)
+│   ├── Fix.swift               fix protocol + ActionMenuItem
+│   ├── SettingsWindow.swift    settings window (sidebar with the fixes)
+│   ├── Settings.swift          preferences (UserDefaults)
+│   ├── Caption.swift           title + explanation, used in the settings pages
+│   ├── Shortcut.swift          keyboard shortcut (key + modifiers)
+│   ├── ShortcutRecorder.swift  button that records a shortcut
+│   ├── HotKeys.swift           global shortcuts (Carbon)
 │   └── Updater.swift           auto update (Sparkle)
 └── Fixes/
     ├── LinkRouter/
-    │   ├── BrowserCatalog.swift          navegadores instalados
-    │   ├── BrowserActivityTracker.swift  qual foi usado por último
-    │   ├── RoutingRule.swift             a regra de decisão
-    │   ├── LinkRouterSettingsView.swift  página de ajustes
-    │   └── LinkRouterFix.swift           junta tudo
+    │   ├── BrowserCatalog.swift          installed browsers
+    │   ├── BrowserActivityTracker.swift  which one was used last
+    │   ├── RoutingRule.swift             the decision rule
+    │   ├── LinkRouterSettingsView.swift  settings page
+    │   └── LinkRouterFix.swift           ties it all together
     └── WindowMover/
-        ├── ScreenRule.swift              tela vizinha e onde a janela fica nela
-        ├── AXWindow.swift                lê e move a janela (Acessibilidade)
-        ├── WindowMoverSettingsView.swift página de ajustes
-        └── WindowMoverFix.swift          junta tudo
-Tests/RemendoTests/           testes das regras (Swift Testing)
-Support/Info.plist            registra http/https
-Support/installer/            telas e scripts do instalador
-build.sh                      monta o Remendo.app
-scripts/package-installer.sh  monta o Remendo.pkg
-scripts/package-release.sh    pkg + zip assinado + appcast.xml (usado pelo semantic-release)
-.releaserc.json               config do semantic-release
+        ├── ScreenRule.swift              neighboring display and where the window lands on it
+        ├── AXWindow.swift                reads and moves the window (Accessibility)
+        ├── WindowMoverSettingsView.swift settings page
+        └── WindowMoverFix.swift          ties it all together
+Tests/RemendoTests/           rule tests (Swift Testing)
+Support/Info.plist            registers http/https
+Support/pt.lproj/             Portuguese translation (English is in the code)
+Support/installer/            installer screens and scripts
+build.sh                      builds Remendo.app
+scripts/package-installer.sh  builds Remendo.pkg
+scripts/package-release.sh    pkg + signed zip + appcast.xml (used by semantic-release)
+.releaserc.json               semantic-release config
 ```

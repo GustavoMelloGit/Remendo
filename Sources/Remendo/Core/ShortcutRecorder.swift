@@ -15,7 +15,7 @@ struct ShortcutRecorder: View {
         Button {
             isRecording.toggle()
         } label: {
-            Text(isRecording ? "Aperte o atalho…" : shortcut?.description ?? "Nenhum")
+            Text(isRecording ? String(localized: "Press the shortcut…") : shortcut?.description ?? String(localized: "None"))
                 .frame(minWidth: 110)
         }
         .onChange(of: isRecording) { recording in
