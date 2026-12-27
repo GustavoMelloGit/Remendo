@@ -1,0 +1,13 @@
+#!/bin/bash
+# O Installer roda como root. Sem devolver o app pra quem está usando o Mac,
+# o Sparkle pediria a senha de administrador em toda atualização.
+set -eu
+APP=/Applications/Remendo.app
+CONSOLE_USER=$(stat -f %Su /dev/console)
+
+# Instalação sem ninguém logado (ex.: via SSH): fica do root e não há onde abrir.
+[[ "$CONSOLE_USER" == "root" ]] && exit 0
+
+chown -R "$CONSOLE_USER" "$APP"
+# Não abrir o app não é motivo pra dizer que a instalação falhou.
+launchctl asuser "$(id -u "$CONSOLE_USER")" sudo -u "$CONSOLE_USER" open "$APP" || true

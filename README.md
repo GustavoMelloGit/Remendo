@@ -28,10 +28,14 @@ Ela fica presa ao certificado de assinatura (veja [Assinatura](#assinatura)).
 
 ## Instalar
 
-```bash
-chmod +x build.sh
-./build.sh install
-```
+Baixe o [Remendo.pkg](https://github.com/GustavoMelloGit/Remendo/releases/latest/download/Remendo.pkg) e abra.
+Precisa de um Mac com Apple Silicon.
+
+O instalador não é notarizado pela Apple, então o macOS bloqueia a primeira abertura.
+Vá em Ajustes do Sistema → Privacidade e Segurança e clique em **Abrir Mesmo Assim**.
+As atualizações seguintes chegam pelo próprio app, sem passar por isso.
+
+Pra instalar a partir do código: `./build.sh install`.
 
 Depois, no ícone de curativo na barra de menus, abra **Roteador de links…**:
 
@@ -109,7 +113,9 @@ Sources/Remendo/
         └── WindowMoverFix.swift          junta tudo
 Tests/RemendoTests/           testes das regras (Swift Testing)
 Support/Info.plist            registra http/https
+Support/installer/            telas e scripts do instalador
 build.sh                      monta o Remendo.app
-scripts/package-release.sh    zip assinado + appcast.xml (usado pelo semantic-release)
+scripts/package-installer.sh  monta o Remendo.pkg
+scripts/package-release.sh    pkg + zip assinado + appcast.xml (usado pelo semantic-release)
 .releaserc.json               config do semantic-release
 ```

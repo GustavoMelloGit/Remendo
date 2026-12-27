@@ -1,0 +1,5 @@
+#!/bin/bash
+# Fecha o Remendo e tira a versão antiga inteira, pra não sobrar arquivo dela dentro do app novo.
+set -eu
+pkill -x Remendo || true
+rm -rf /Applications/Remendo.app

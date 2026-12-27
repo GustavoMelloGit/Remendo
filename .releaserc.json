@@ -13,6 +13,7 @@
       "@semantic-release/github",
       {
         "assets": [
+          { "path": "build/Remendo.pkg" },
           { "path": "build/Remendo-*.zip" },
           { "path": "build/appcast.xml" }
         ]
