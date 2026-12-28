@@ -3,7 +3,8 @@
 # Gera build/Remendo-<versão>.zip assinado com EdDSA, o build/appcast.xml apontando pra ele (os dois
 # são do Sparkle) e o build/Remendo.pkg, que é o que as pessoas baixam pra instalar.
 # O 2º argumento são as release notes (markdown) em base64; o Sparkle renderiza nativo.
-#   SPARKLE_PRIVATE_KEY=... scripts/package-release.sh 1.2.3 [notas-em-base64]
+# A chave do Sparkle vem do Keychain (conta "remendo").
+#   scripts/package-release.sh 1.2.3 [notas-em-base64]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -18,7 +19,7 @@ VERSION="$VERSION" ./build.sh
 ditto -c -k --keepParent build/Remendo.app "$ZIP"
 scripts/package-installer.sh
 
-SIG=$(echo "$SPARKLE_PRIVATE_KEY" | .build/artifacts/sparkle/Sparkle/bin/sign_update --ed-key-file - "$ZIP")
+SIG=$(.build/artifacts/sparkle/Sparkle/bin/sign_update --account remendo "$ZIP")
 
 cat > build/appcast.xml <<XML
 <?xml version="1.0" encoding="utf-8"?>
