@@ -106,10 +106,6 @@ struct HistoryBrowser {
         action = .paste
     }
 
-    mutating func highlight(_ action: ClipAction) {
-        self.action = action
-    }
-
     /// Tira a cópia da lista e seleciona a que ficou no lugar dela.
     mutating func remove(_ id: HistoryEntry.ID) {
         let index = visible.firstIndex { $0.id == id }

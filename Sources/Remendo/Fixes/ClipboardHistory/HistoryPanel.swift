@@ -4,16 +4,34 @@ import SwiftUI
 
 /// O estado do painel, observável pelo SwiftUI.
 final class HistoryPanelModel: ObservableObject {
-    @Published var browser: HistoryBrowser
+    @Published private(set) var browser: HistoryBrowser
 
     init(entries: [HistoryEntry]) {
         browser = HistoryBrowser(entries: entries)
+    }
+
+    /// Toda mudança do painel passa por aqui, pra nada trocar de lugar num tranco.
+    @discardableResult
+    func update<Result>(_ change: (inout HistoryBrowser) -> Result) -> Result {
+        withAnimation(Self.animation) { change(&browser) }
+    }
+
+    /// `nil` com "Reduzir movimento" ligado nos Ajustes do Sistema.
+    static var animation: Animation? {
+        NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.8)
     }
 }
 
 /// Painel flutuante do histórico. Recebe o teclado sem ativar o Remendo,
 /// então o app da frente continua na frente e é nele que a cópia é colada.
 final class HistoryPanel: NSPanel {
+    private enum Phase {
+        case presented
+        /// Terminal: está sumindo e não responde mais a nada. Reabrir cria outro painel.
+        case dismissed
+    }
+
+    private var phase = Phase.presented
     private let model: HistoryPanelModel
     private let onRun: (ClipAction, HistoryEntry.ID) -> Void
     private let onClose: () -> Void
@@ -28,7 +46,6 @@ final class HistoryPanel: NSPanel {
 
         level = .popUpMenu
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-        appearance = NSAppearance(named: .darkAqua)
         isOpaque = false
         backgroundColor = .clear
         hasShadow = false
@@ -45,22 +62,46 @@ final class HistoryPanel: NSPanel {
         let size = NSSize(width: HistoryPanelView.width, height: min(640, area.height * 0.8))
         setFrame(NSRect(x: area.midX - size.width / 2, y: area.midY - size.height / 2,
                         width: size.width, height: size.height), display: true)
+        alphaValue = 0
         makeKeyAndOrderFront(nil)
+        fade(to: 1, duration: 0.15)
+    }
+
+    /// Some aos poucos e só então chama `completion`, já com o teclado de volta no app da frente.
+    func dismiss(then completion: @escaping () -> Void) {
+        guard phase == .presented else {
+            assertionFailure("o painel já foi dispensado")
+            return
+        }
+        phase = .dismissed
+        ignoresMouseEvents = true
+        fade(to: 0, duration: 0.12) {
+            self.orderOut(nil)
+            completion()
+        }
+    }
+
+    private func fade(to alpha: CGFloat, duration: TimeInterval, completion: @escaping () -> Void = {}) {
+        NSAnimationContext.runAnimationGroup({ context in
+            context.duration = duration
+            animator().alphaValue = alpha
+        }, completionHandler: completion)
     }
 
     /// Clicar fora ou trocar de app fecha.
     override func resignKey() {
         super.resignKey()
-        onClose()
+        if phase == .presented { onClose() }
     }
 
     /// As teclas passam por aqui antes de chegar no campo de busca.
     override func sendEvent(_ event: NSEvent) {
+        if event.type == .keyDown, phase == .dismissed { return }
         guard event.type == .keyDown, !isComposingText, let key = HistoryBrowser.Key(event) else {
             super.sendEvent(event)
             return
         }
-        switch model.browser.handle(key) {
+        switch model.update({ $0.handle(key) }) {
         case .handled: break
         case .ignored: super.sendEvent(event)
         case .close: onClose()

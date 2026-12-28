@@ -3,9 +3,13 @@ import Carbon.HIToolbox
 
 /// A área de transferência do sistema: avisa quando muda, escreve e cola no app da frente.
 final class Clipboard {
-    private let pasteboard = NSPasteboard.general
+    private let pasteboard: NSPasteboard
     private var timer: Timer?
     private var lastChange = 0
+
+    init(pasteboard: NSPasteboard = .general) {
+        self.pasteboard = pasteboard
+    }
 
     /// Chama `onChange` com os tipos do conteúdo a cada cópia feita daqui pra frente, menos as do próprio `write`.
     /// O macOS não avisa quando a área de transferência muda, então o jeito é olhar o contador.
@@ -13,9 +17,7 @@ final class Clipboard {
         stopWatching()
         lastChange = pasteboard.changeCount
         let timer = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in
-            guard let self, pasteboard.changeCount != lastChange else { return }
-            lastChange = pasteboard.changeCount
-            onChange((pasteboard.types ?? []).map(\.rawValue))
+            self?.check(onChange)
         }
         timer.tolerance = 0.1
         // `.common` pra continuar olhando com um menu aberto.
@@ -23,9 +25,22 @@ final class Clipboard {
         self.timer = timer
     }
 
+    /// Quem copia primeiro limpa e só depois grava, sem mexer no contador de novo.
+    /// Vazio pode ser o meio disso, então a mudança só conta como vista quando tem conteúdo.
+    func check(_ onChange: (_ types: [String]) -> Void) {
+        let types = types
+        guard pasteboard.changeCount != lastChange, !types.isEmpty else { return }
+        lastChange = pasteboard.changeCount
+        onChange(types)
+    }
+
     func stopWatching() {
         timer?.invalidate()
         timer = nil
+    }
+
+    var types: [String] {
+        (pasteboard.types ?? []).map(\.rawValue)
     }
 
     var text: String? {

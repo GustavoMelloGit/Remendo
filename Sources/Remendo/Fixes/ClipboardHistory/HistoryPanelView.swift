@@ -8,6 +8,9 @@ struct HistoryPanelView: View {
     @ObservedObject var model: HistoryPanelModel
     let onRun: (ClipAction, HistoryEntry.ID) -> Void
 
+    @Namespace private var highlight
+    @State private var isShown = false
+
     var body: some View {
         let entries = model.browser.visible
         VStack(spacing: 8) {
@@ -26,9 +29,12 @@ struct HistoryPanelView: View {
             Spacer(minLength: 0)
         }
         .font(.system(size: 13.5))
-        .foregroundStyle(.white)
         .padding(.vertical, 10)
         .frame(width: Self.width)
+        .scaleEffect(isShown ? 1 : 0.92)
+        .onAppear {
+            withAnimation(HistoryPanelModel.animation) { isShown = true }
+        }
     }
 
     private func list(_ entries: [HistoryEntry]) -> some View {
@@ -39,43 +45,72 @@ struct HistoryPanelView: View {
                         let isSelected = entry.id == model.browser.selectedID
                         VStack(spacing: 5) {
                             Button {
-                                model.browser.select(entry.id)
+                                model.update { $0.select(entry.id) }
                             } label: {
                                 EntryCard(entry: entry, isSelected: isSelected)
                             }
                             if isSelected { actions(for: entry) }
                         }
                         .id(entry.id)
+                        .transition(.scale(scale: 0.9).combined(with: .opacity))
                     }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressStyle())
                 .focusable(false)
                 // Espaço pra borda não ser cortada pela rolagem.
                 .padding(.horizontal, 10)
                 .padding(.vertical, 1)
             }
             .onChange(of: model.browser.selectedID) { id in
-                withAnimation(.easeOut(duration: 0.15)) { proxy.scrollTo(id) }
+                withAnimation(HistoryPanelModel.animation) { proxy.scrollTo(id) }
             }
         }
     }
 
     private func actions(for entry: HistoryEntry) -> some View {
         ForEach(ClipAction.available(for: entry.clip), id: \.self) { action in
-            Button {
+            ActionRow(action: action, isSelected: model.browser.action == action, highlight: highlight, entryID: entry.id) {
                 onRun(action, entry.id)
-            } label: {
-                HStack {
-                    Text(action.title)
-                    Spacer()
-                    Text(action.keyHint)
-                }
-                .padding(.horizontal, 16)
-                .frame(height: 35)
-                .glass(cornerRadius: 17.5, isHighlighted: model.browser.action == action)
             }
-            .onHover { if $0 { model.browser.highlight(action) } }
             .padding(.leading, 16)
+            // Saem de trás do cartão.
+            .transition(.scale(scale: 0.85, anchor: .top).combined(with: .offset(y: -20)).combined(with: .opacity))
+        }
+    }
+}
+
+private struct ActionRow: View {
+    let action: ClipAction
+    let isSelected: Bool
+    /// O realce desliza de uma ação pra outra da mesma cópia.
+    let highlight: Namespace.ID
+    let entryID: HistoryEntry.ID
+    let onRun: () -> Void
+
+    @State private var isHovered = false
+
+    var body: some View {
+        Button(action: onRun) {
+            HStack {
+                Text(action.title)
+                Spacer()
+                Text(action.keyHint)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 16)
+            .frame(height: 35)
+            .background {
+                if isSelected {
+                    Highlight(cornerRadius: 17.5)
+                        .matchedGeometryEffect(id: entryID, in: highlight)
+                }
+            }
+            .background(Color.primary.opacity(isHovered ? 0.08 : 0), in: Capsule())
+            .contentShape(Capsule())
+            .glass(cornerRadius: 17.5)
+        }
+        .onHover { hovering in
+            withAnimation(HistoryPanelModel.animation) { isHovered = hovering }
         }
     }
 }
@@ -87,14 +122,14 @@ private struct SearchBar: View {
     var body: some View {
         HStack(spacing: 9) {
             Image(systemName: "magnifyingglass")
-                .foregroundStyle(.white.opacity(0.7))
+                .foregroundStyle(.secondary)
             switch model.browser.mode {
             case .browsing:
                 Text("Press S to search")
-                    .foregroundStyle(.white.opacity(0.5))
+                    .foregroundStyle(.secondary)
                 Spacer()
             case let .searching(query):
-                TextField("Search", text: Binding(get: { query }, set: { model.browser.search($0) }))
+                TextField("Search", text: Binding(get: { query }, set: { text in _ = model.update { $0.search(text) } }))
                     .textFieldStyle(.plain)
                     .focused($isFocused)
                     .onAppear { isFocused = true }
@@ -104,7 +139,7 @@ private struct SearchBar: View {
         .frame(height: 46)
         .glass(cornerRadius: 23)
         .contentShape(Rectangle())
-        .onTapGesture { model.browser.startSearch() }
+        .onTapGesture { _ = model.update { $0.startSearch() } }
     }
 }
 
@@ -120,13 +155,20 @@ private struct EntryCard: View {
                 .padding(.vertical, 15)
 
             if isSelected {
-                Divider().overlay(.white.opacity(0.1))
-                footer
-                    .padding(.horizontal, 16)
-                    .frame(height: 52)
+                VStack(spacing: 0) {
+                    Divider()
+                    footer
+                        .padding(.horizontal, 16)
+                        .frame(height: 52)
+                }
+                .transition(.opacity)
             }
         }
-        .glass(cornerRadius: 23, isHighlighted: isSelected)
+        .background {
+            if isSelected { Highlight(cornerRadius: 23).transition(.opacity) }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 23, style: .continuous))
+        .glass(cornerRadius: 23)
         .contentShape(Rectangle())
     }
 
@@ -166,13 +208,13 @@ private struct EntryCard: View {
                 if let title = source.windowTitle {
                     Text(verbatim: "(\(title))")
                         .font(.system(size: 11))
-                        .foregroundStyle(.white.opacity(0.6))
+                        .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
             }
             Spacer(minLength: 8)
             Text(entry.date, style: .time)
-                .foregroundStyle(.white.opacity(0.6))
+                .foregroundStyle(.secondary)
                 .fixedSize()
         }
     }
@@ -199,23 +241,43 @@ private extension ClipAction {
 // MARK: - Vidro
 
 private extension View {
-    /// Vidro azulado com borda; a borda acende no que está selecionado.
-    func glass(cornerRadius: CGFloat, isHighlighted: Bool = false) -> some View {
+    /// Vidro do sistema: Liquid Glass no macOS 26, desfoque nos anteriores.
+    @ViewBuilder func glass(cornerRadius: CGFloat) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-        return background {
-            ZStack {
-                Blur(cornerRadius: cornerRadius)
-                shape.fill(Color(red: 0.05, green: 0.12, blue: 0.5).opacity(isHighlighted ? 0.6 : 0.4))
-            }
+        #if compiler(>=6.2)
+        if #available(macOS 26, *) {
+            glassEffect(.regular, in: shape)
+        } else {
+            blurred(shape, cornerRadius: cornerRadius)
         }
-        .overlay {
-            shape.strokeBorder(
-                LinearGradient(colors: [Color(red: 0.3, green: 0.75, blue: 1), Color(red: 0.15, green: 0.5, blue: 1)],
-                               startPoint: .top, endPoint: .bottom)
-                    .opacity(isHighlighted ? 1 : 0.3),
-                lineWidth: 1
-            )
-        }
+        #else
+        blurred(shape, cornerRadius: cornerRadius)
+        #endif
+    }
+
+    private func blurred(_ shape: RoundedRectangle, cornerRadius: CGFloat) -> some View {
+        background(Blur(cornerRadius: cornerRadius))
+            .overlay { shape.strokeBorder(.primary.opacity(0.12)) }
+    }
+}
+
+/// Realce do que está selecionado, por cima do vidro.
+private struct Highlight: View {
+    let cornerRadius: CGFloat
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        shape.fill(.primary.opacity(0.1))
+            .overlay { shape.strokeBorder(.primary.opacity(0.3)) }
+    }
+}
+
+/// Afunda um pouco ao clicar.
+private struct PressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(HistoryPanelModel.animation, value: configuration.isPressed)
     }
 }
 

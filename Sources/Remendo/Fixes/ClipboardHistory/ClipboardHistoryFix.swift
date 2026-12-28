@@ -28,7 +28,9 @@ final class ClipboardHistoryFix: Fix {
     /// Relê se o fix está ligado e começa ou para de guardar o que é copiado.
     func applyEnabled() {
         if Settings.clipboardHistoryEnabled {
-            clipboard.watch { [weak self] types in self?.record(types: types) }
+            // O que já estava copiado também entra, mas não dá pra saber de onde veio.
+            record(types: clipboard.types, source: nil)
+            clipboard.watch { [weak self] types in self?.record(types: types, source: Self.currentSource()) }
         } else {
             clipboard.stopWatching()
             history.clear()
@@ -50,11 +52,11 @@ final class ClipboardHistoryFix: Fix {
         history.clear()
     }
 
-    private func record(types: [String]) {
+    private func record(types: [String], source: ClipSource?) {
         guard ClipboardHistoryRule.shouldRecord(types: types),
               let clip = Clip.read(text: clipboard.text, data: clipboard.data)
         else { return }
-        history.add(HistoryEntry(clip: clip, source: Self.currentSource(), date: Date()))
+        history.add(HistoryEntry(clip: clip, source: source, date: Date()))
     }
 
     /// Quem copiou é o app da frente.
@@ -82,11 +84,10 @@ final class ClipboardHistoryFix: Fix {
         panel.show()
     }
 
-    private func closePanel() {
-        // Esconder o painel tira o foco dele, o que chama isto de novo: por isso o nil vem antes.
-        guard let panel else { return }
-        self.panel = nil
-        panel.orderOut(nil)
+    private func closePanel(then completion: @escaping () -> Void = {}) {
+        let closing = panel
+        panel = nil
+        closing?.dismiss(then: completion)
     }
 
     private func run(_ action: ClipAction, on id: HistoryEntry.ID, in model: HistoryPanelModel) {
@@ -94,7 +95,7 @@ final class ClipboardHistoryFix: Fix {
         switch (action, entry.clip) {
         case (.remove, _):
             history.remove(id)
-            model.browser.remove(id)
+            model.update { $0.remove(id) }
         case let (.pastePlain, .text(text, _)):
             paste(entry, as: .text(text, formats: [:]))
         case (.paste, _), (.pastePlain, .image):
@@ -105,16 +106,17 @@ final class ClipboardHistoryFix: Fix {
     /// O histórico guarda sempre a cópia original, com a formatação.
     /// Sem a permissão, o conteúdo fica copiado e dá pra colar com ⌘V.
     private func paste(_ entry: HistoryEntry, as version: Clip) {
-        closePanel()
         clipboard.write(version.representations)
         history.add(entry)
-        guard Accessibility.isTrusted else {
-            Accessibility.requestAccess()
-            return
-        }
-        // Espera o teclado voltar pro app da frente, senão o ⌘V se perde.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [clipboard] in
-            clipboard.paste()
+        closePanel { [clipboard] in
+            guard Accessibility.isTrusted else {
+                Accessibility.requestAccess()
+                return
+            }
+            // Espera o teclado voltar pro app da frente, senão o ⌘V se perde.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+                clipboard.paste()
+            }
         }
     }
 
