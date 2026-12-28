@@ -17,9 +17,14 @@ concurrency:
   group: release
   cancel-in-progress: false
 
+# O macos-26 passa dos 15 min na fila e o GitHub derruba o job. O Xcode padrão do macos-15 é o 16,
+# que compila sem o Liquid Glass e sem dar erro: por isso o 26 fixo.
+env:
+  DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+
 jobs:
   release:
-    runs-on: macos-26
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
         with:
