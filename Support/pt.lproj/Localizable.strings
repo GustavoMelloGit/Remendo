@@ -61,6 +61,7 @@
 "A shortcut shows the last %lld things you copied. Choose one to paste it." = "Um atalho mostra as últimas %lld coisas que você copiou. Escolha uma pra colar.";
 "Paste" = "Colar";
 "Paste as plain text" = "Colar como texto sem formatação";
+"Remove from history" = "Remover do histórico";
 "Image %@" = "Imagem %@";
 "Nothing copied yet" = "Nada copiado ainda";
 "Clear history" = "Limpar histórico";

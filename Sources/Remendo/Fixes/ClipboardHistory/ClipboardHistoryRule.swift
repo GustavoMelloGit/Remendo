@@ -11,7 +11,7 @@ struct ClipboardHistory {
     /// Cópia repetida volta pro topo em vez de aparecer duas vezes.
     /// Passando de `maxBytes`, saem as mais antigas; a recém-copiada sempre fica.
     mutating func add(_ clip: Clip, maxBytes: Int = Self.maxBytes) {
-        items.removeAll { $0.isSameContent(as: clip) }
+        remove(clip)
         items.insert(clip, at: 0)
         items = Array(items.prefix(Self.limit))
 
@@ -19,6 +19,10 @@ struct ClipboardHistory {
         while total > maxBytes, items.count > 1 {
             total -= items.removeLast().byteCount
         }
+    }
+
+    mutating func remove(_ clip: Clip) {
+        items.removeAll { $0.isSameContent(as: clip) }
     }
 
     mutating func clear() {

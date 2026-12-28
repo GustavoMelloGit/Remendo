@@ -32,7 +32,7 @@ The permission is tied to the signing certificate (see [Signing](#signing)).
 ### 3. Clipboard history
 
 ⌃⌘V opens a menu at the pointer with the last 20 texts and images you copied.
-Click a text to choose between **Paste** and **Paste as plain text**; click an image to paste it. Press 1–9 to paste one of the first nine right away.
+Click one to choose between **Paste**, **Paste as plain text** (texts only) and **Remove from history**. Press 1–9 to paste one of the first nine right away.
 Change the shortcut or turn it off in menu → **Clipboard history…**.
 
 The history lives only in memory: quitting Remendo erases it. Above 200 MB, the oldest copies go first. Files and passwords marked as private (as password managers do) are skipped.

@@ -21,6 +21,15 @@ struct ClipboardHistoryRuleTests {
         #expect(history(["a", "b", "c", "a"]) == ["a", "c", "b"])
     }
 
+    @Test("remover tira só a cópia escolhida")
+    func removesOne() {
+        var history = ClipboardHistory()
+        ["a", "b", "c"].forEach { history.add(.text($0, formats: [:])) }
+        history.remove(.text("b", formats: [:]))
+        #expect(history.items.count == 2)
+        #expect(!history.items.contains { $0.isSameContent(as: .text("b", formats: [:])) })
+    }
+
     @Test("passando do limite de memória saem as mais antigas, nunca a nova")
     func respectsMemoryLimit() {
         #expect(history(["aaaa", "bbbb", "cccc"], maxBytes: 8) == ["cccc", "bbbb"])

@@ -87,32 +87,34 @@ final class ClipboardHistoryFix: Fix {
         return menu
     }
 
-    /// Texto abre as opções de colagem; imagem só tem um jeito de colar, então cola direto.
+    /// Clicar numa cópia abre o que dá pra fazer com ela.
     private func makeItem(for clip: Clip, number: String?) -> NSMenuItem {
+        let options = NSMenu()
+        options.addItem(ActionMenuItem(String(localized: "Paste")) { [weak self] in
+            self?.paste(clip)
+        })
+
+        let item = NSMenuItem()
+        item.submenu = options
         let prefix = number.map { "\($0)  " } ?? ""
         switch clip {
         case let .text(text, _):
-            let options = NSMenu()
-            options.addItem(ActionMenuItem(String(localized: "Paste")) { [weak self] in
-                self?.paste(clip)
-            })
+            item.title = prefix + ClipboardHistoryRule.label(for: text)
             options.addItem(ActionMenuItem(String(localized: "Paste as plain text")) { [weak self] in
                 self?.paste(clip, as: .text(text, formats: [:]))
             })
-            let item = NSMenuItem(title: prefix + ClipboardHistoryRule.label(for: text), action: nil, keyEquivalent: "")
-            item.submenu = options
-            return item
-
         case let .image(image):
-            let title = String(localized: "Image \("\(image.width) × \(image.height)")")
-            let item = ActionMenuItem(prefix + title) { [weak self] in
-                self?.paste(clip)
-            }
+            item.title = prefix + String(localized: "Image \("\(image.width) × \(image.height)")")
             // A miniatura tem o dobro dos pontos, pra ficar nítida em tela Retina.
             item.image = NSImage(cgImage: image.thumbnail,
                                  size: NSSize(width: image.thumbnail.width / 2, height: image.thumbnail.height / 2))
-            return item
         }
+
+        options.addItem(.separator())
+        options.addItem(ActionMenuItem(String(localized: "Remove from history")) { [weak self] in
+            self?.history.remove(clip)
+        })
+        return item
     }
 
     /// Item com submenu não responde a tecla, então o número fica num item escondido.
