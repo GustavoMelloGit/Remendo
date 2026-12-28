@@ -2,7 +2,7 @@
 # Compila o Remendo e monta o Remendo.app.
 #   ./build.sh           -> gera build/Remendo.app
 #   ./build.sh install   -> gera, copia pra /Applications e apaga a cópia do build
-#   VERSION=1.2.0 ./build.sh -> carimba essa versão no Info.plist (usado pelo CI nas releases)
+#   VERSION=1.2.0 ./build.sh -> carimba essa versão no Info.plist (usado nas releases)
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -30,7 +30,7 @@ fi
 # (autoassinado, no Keychain) ela sobrevive a builds e atualizações; ad hoc, se perde a cada build.
 if security find-identity -p codesigning | grep -q '"Remendo"'; then
     codesign --force --sign Remendo "$APP"
-elif [[ -n "${CI:-}" ]]; then
+elif [[ -n "${VERSION:-}" ]]; then
     echo "Certificado \"Remendo\" não encontrado. Uma release ad hoc tiraria a permissão de todo mundo." >&2
     exit 1
 else

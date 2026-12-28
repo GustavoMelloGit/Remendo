@@ -12,6 +12,9 @@
     [
       "@semantic-release/github",
       {
+        "successCommentCondition": false,
+        "failCommentCondition": false,
+        "releasedLabels": false,
         "assets": [
           { "path": "build/Remendo.pkg" },
           { "path": "build/Remendo-*.zip" },

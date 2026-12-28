@@ -84,7 +84,14 @@ To undo: System Settings → Desktop & Dock → Default web browser.
 ## Updates
 
 The app updates itself through [Sparkle](https://sparkle-project.org), reading `appcast.xml` from the latest release.
-Every push to `main` goes through semantic-release, and the version comes from the commit types:
+Releases are published from a Mac, on an up-to-date `main`:
+
+```bash
+scripts/release.sh            # test, build, sign and publish
+scripts/release.sh --dry-run  # only show the version and the notes
+```
+
+The version comes from the commit types, through semantic-release:
 
 - `fix: ...` → patch (0.2.1 → 0.2.2)
 - `feat: ...` → minor (0.2.1 → 0.3.0)
@@ -92,15 +99,17 @@ Every push to `main` goes through semantic-release, and the version comes from t
 
 Other types (`chore:`, `docs:`, `refactor:`...) don't trigger a release.
 
-The `.github/workflows/release.yml` workflow runs `scripts/package-release.sh`, which builds the app and signs the zip with the EdDSA key (`SPARKLE_PRIVATE_KEY` secret),
-then publishes the release. The private key is also in the Keychain (account `remendo` in Sparkle's `generate_keys`).
+It needs Node.js, `gh` logged in, and two items in the Keychain. The script checks both before building:
+
+- The `Remendo` certificate: open the `.p12` to import it.
+- The EdDSA key that signs the updates: `.build/artifacts/sparkle/Sparkle/bin/generate_keys --account remendo -f <file>`.
 
 ## Signing
 
-The app is signed with the self-signed `Remendo` certificate (in the local Keychain; on CI, the `SIGNING_CERT_P12` secret, base64-encoded, and `SIGNING_CERT_PASSWORD`).
+The app is signed with the self-signed `Remendo` certificate from the Keychain.
 macOS ties the Accessibility permission to this certificate, so it survives builds and updates.
 
-- Without the certificate in the Keychain, `build.sh` signs ad hoc and the permission is lost on every build: remove Remendo from the list (−) and allow it again. On CI, the build fails instead.
+- Without the certificate in the Keychain, `build.sh` signs ad hoc and the permission is lost on every build: remove Remendo from the list (−) and allow it again. A release build fails instead.
 - Changing the certificate revokes the permission for every user once. Sparkle accepts the change because the EdDSA key stays the same; changing both at once breaks updates.
 
 ## Adding a new fix
@@ -116,10 +125,10 @@ macOS ties the Accessibility permission to this certificate, so it survives buil
 ## Tests
 
 ```bash
-swift test
+scripts/test.sh
 ```
 
-They run on every PR (`.github/workflows/check.yml`) and before each release.
+`scripts/release.sh` runs them before each release.
 
 ## Structure
 
@@ -164,6 +173,8 @@ Support/pt.lproj/             Portuguese translation (English is in the code)
 Support/installer/            installer screens and scripts
 build.sh                      builds Remendo.app
 scripts/package-installer.sh  builds Remendo.pkg
+scripts/release.sh            publishes a release from this Mac
+scripts/test.sh               runs the tests, with or without Xcode
 scripts/package-release.sh    pkg + signed zip + appcast.xml (used by semantic-release)
 .releaserc.json               semantic-release config
 ```
