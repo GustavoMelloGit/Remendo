@@ -178,6 +178,8 @@ private struct EntryCard: View {
             Text(verbatim: ClipboardHistoryRule.label(for: text))
                 .lineLimit(isSelected ? 3 : 1)
                 .multilineTextAlignment(.leading)
+                // Sem isto, ao mudar o número de linhas o SwiftUI desliza letra por letra entre as linhas.
+                .contentTransition(.identity)
         case let .image(image):
             let layout = isSelected
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
