@@ -28,14 +28,14 @@ struct ClipTests {
 
     @Test("imagem guarda os dados originais e uma miniatura pequena")
     func image() throws {
-        let data = try png(width: 800, height: 400)
+        let data = try png(width: 1440, height: 720)
         guard case let .image(image) = Clip.read(text: nil, data: { $0 == "public.png" ? data : nil }) else {
             Issue.record("não leu a imagem")
             return
         }
         #expect(image.data == data)
-        #expect(image.width == 800 && image.height == 400)
-        #expect(image.thumbnail.width == 128 && image.thumbnail.height == 64)
+        #expect(image.width == 1440 && image.height == 720)
+        #expect(image.thumbnail.width == 720 && image.thumbnail.height == 360)
     }
 
     @Test("texto em branco e imagem corrompida não entram")

@@ -17,6 +17,13 @@ struct AXWindow {
         return AXWindow(window: window as! AXUIElement, app: app)
     }
 
+    var title: String? {
+        // App travado não pode travar o Remendo junto.
+        AXUIElementSetMessagingTimeout(window, 0.25)
+        guard let title = window.attribute(kAXTitleAttribute) as? String, !title.isEmpty else { return nil }
+        return title
+    }
+
     /// Tela cheia de verdade vive num Space próprio e não dá pra mover.
     var isFullScreen: Bool {
         window.attribute("AXFullScreen") as? Bool ?? false

@@ -1,32 +1,47 @@
 import Foundation
 
+/// De onde veio a cópia.
+struct ClipSource {
+    let appName: String
+    let appURL: URL?
+    /// Só com a permissão de Acessibilidade.
+    let windowTitle: String?
+}
+
+struct HistoryEntry: Identifiable {
+    let id = UUID()
+    let clip: Clip
+    let source: ClipSource?
+    let date: Date
+}
+
 /// As últimas cópias, da mais nova pra mais antiga.
 struct ClipboardHistory {
     static let limit = 20
     /// Vinte imagens grandes não podem tomar a memória do Mac.
     static let maxBytes = 200_000_000
 
-    private(set) var items: [Clip] = []
+    private(set) var entries: [HistoryEntry] = []
 
     /// Cópia repetida volta pro topo em vez de aparecer duas vezes.
     /// Passando de `maxBytes`, saem as mais antigas; a recém-copiada sempre fica.
-    mutating func add(_ clip: Clip, maxBytes: Int = Self.maxBytes) {
-        remove(clip)
-        items.insert(clip, at: 0)
-        items = Array(items.prefix(Self.limit))
+    mutating func add(_ entry: HistoryEntry, maxBytes: Int = Self.maxBytes) {
+        entries.removeAll { $0.clip.isSameContent(as: entry.clip) }
+        entries.insert(entry, at: 0)
+        entries = Array(entries.prefix(Self.limit))
 
-        var total = items.reduce(0) { $0 + $1.byteCount }
-        while total > maxBytes, items.count > 1 {
-            total -= items.removeLast().byteCount
+        var total = entries.reduce(0) { $0 + $1.clip.byteCount }
+        while total > maxBytes, entries.count > 1 {
+            total -= entries.removeLast().clip.byteCount
         }
     }
 
-    mutating func remove(_ clip: Clip) {
-        items.removeAll { $0.isSameContent(as: clip) }
+    mutating func remove(_ id: HistoryEntry.ID) {
+        entries.removeAll { $0.id == id }
     }
 
     mutating func clear() {
-        items = []
+        entries = []
     }
 }
 
@@ -46,12 +61,21 @@ enum ClipboardHistoryRule {
         !types.contains(fileType) && privateTypes.isDisjoint(with: types)
     }
 
-    /// Uma linha curta que representa o texto no menu.
-    static func label(for text: String, maxLength: Int = 60) -> String {
-        // O começo basta: não vale percorrer um texto enorme pra mostrar uma linha.
+    /// O começo do texto, sem quebras de linha, pra mostrar no cartão.
+    static func label(for text: String, maxLength: Int = 200) -> String {
+        // O começo basta: não vale percorrer um texto enorme pra mostrar umas linhas.
         let start = text.drop(while: \.isWhitespace).prefix(maxLength * 4)
         let line = start.split(whereSeparator: \.isWhitespace).joined(separator: " ")
         let isCut = line.count > maxLength || start.endIndex < text.endIndex
         return isCut ? line.prefix(maxLength) + "…" : line
+    }
+
+    /// Procura no texto, no app e na janela de origem, sem ligar pra acento nem maiúscula.
+    static func matches(_ entry: HistoryEntry, query: String) -> Bool {
+        let query = query.trimmingCharacters(in: .whitespaces)
+        guard !query.isEmpty else { return true }
+        var fields = [entry.source?.appName, entry.source?.windowTitle].compactMap { $0 }
+        if case let .text(text, _) = entry.clip { fields.append(text) }
+        return fields.contains { $0.localizedStandardContains(query) }
     }
 }

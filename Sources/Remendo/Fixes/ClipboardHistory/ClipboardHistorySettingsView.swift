@@ -18,6 +18,9 @@ struct ClipboardHistorySettingsView: View {
                     Caption("Remember what I copy",
                             detail: "Text and images, never saved to disk: quitting or turning this off erases it. Passwords marked as private by the app you copy from are skipped.")
                 }
+                Button("Clear history") {
+                    fix.clearHistory()
+                }
             }
 
             Section("Accessibility") {

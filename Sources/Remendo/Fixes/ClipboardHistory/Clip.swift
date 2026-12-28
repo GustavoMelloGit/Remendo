@@ -54,7 +54,7 @@ struct ClipImage {
     let data: Data
     let width: Int
     let height: Int
-    /// Gerada na cópia, pra abrir o menu não ter que decodificar 20 imagens.
+    /// Gerada na cópia, pra abrir o painel não ter que decodificar 20 imagens.
     let thumbnail: CGImage
 
     init?(type: String, data: Data) {
@@ -64,7 +64,7 @@ struct ClipImage {
               let height = properties[kCGImagePropertyPixelHeight] as? Int,
               let thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, [
                   kCGImageSourceCreateThumbnailFromImageAlways: true,
-                  kCGImageSourceThumbnailMaxPixelSize: 128,
+                  kCGImageSourceThumbnailMaxPixelSize: 720,
               ] as CFDictionary)
         else { return nil }
         self.type = type

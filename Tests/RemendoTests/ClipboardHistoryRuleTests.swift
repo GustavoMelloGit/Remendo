@@ -1,11 +1,17 @@
+import Foundation
 import Testing
 @testable import Remendo
+
+private func entry(_ text: String, app: String = "Notas", window: String? = nil) -> HistoryEntry {
+    HistoryEntry(clip: .text(text, formats: [:]),
+                 source: ClipSource(appName: app, appURL: nil, windowTitle: window), date: Date())
+}
 
 struct ClipboardHistoryRuleTests {
     private func history(_ texts: [String], maxBytes: Int = ClipboardHistory.maxBytes) -> [String] {
         var history = ClipboardHistory()
-        texts.forEach { history.add(.text($0, formats: [:]), maxBytes: maxBytes) }
-        return history.items.map { String(decoding: $0.representations[0].data, as: UTF8.self) }
+        texts.forEach { history.add(entry($0), maxBytes: maxBytes) }
+        return history.entries.map { String(decoding: $0.clip.representations[0].data, as: UTF8.self) }
     }
 
     @Test("a 21ª cópia empurra a mais antiga pra fora")
@@ -19,15 +25,6 @@ struct ClipboardHistoryRuleTests {
     @Test("copiar de novo leva pro topo sem duplicar")
     func repeatedMovesToTop() {
         #expect(history(["a", "b", "c", "a"]) == ["a", "c", "b"])
-    }
-
-    @Test("remover tira só a cópia escolhida")
-    func removesOne() {
-        var history = ClipboardHistory()
-        ["a", "b", "c"].forEach { history.add(.text($0, formats: [:])) }
-        history.remove(.text("b", formats: [:]))
-        #expect(history.items.count == 2)
-        #expect(!history.items.contains { $0.isSameContent(as: .text("b", formats: [:])) })
     }
 
     @Test("passando do limite de memória saem as mais antigas, nunca a nova")
@@ -50,5 +47,14 @@ struct ClipboardHistoryRuleTests {
         #expect(ClipboardHistoryRule.label(for: "abcde", maxLength: 5) == "abcde")
         #expect(ClipboardHistoryRule.label(for: "abcdef", maxLength: 5) == "abcde…")
         #expect(ClipboardHistoryRule.label(for: "a" + String(repeating: " ", count: 50) + "b", maxLength: 5) == "a…")
+    }
+
+    @Test("a busca ignora acento e maiúscula, e olha também o app e a janela")
+    func search() {
+        let copy = entry("Reunião às 10h", app: "Xcode", window: "ChatScrollView.swift")
+        for query in ["reuniao", "XCODE", "scrollview", "  "] {
+            #expect(ClipboardHistoryRule.matches(copy, query: query))
+        }
+        #expect(!ClipboardHistoryRule.matches(copy, query: "almoço"))
     }
 }

@@ -14,7 +14,7 @@ final class ClipboardHistoryFix: Fix {
     private let clipboard = Clipboard()
     private let hotKeys = HotKeys()
     private var history = ClipboardHistory()
-    private var openMenu: NSMenu?
+    private var panel: HistoryPanel?
 
     /// Fica true enquanto a página de ajustes grava o atalho, pra tecla chegar no gravador.
     var isPaused = false {
@@ -32,6 +32,7 @@ final class ClipboardHistoryFix: Fix {
         } else {
             clipboard.stopWatching()
             history.clear()
+            closePanel()
         }
         registerHotKey()
     }
@@ -42,103 +43,77 @@ final class ClipboardHistoryFix: Fix {
             hotKeys.set([])
             return
         }
-        hotKeys.set([(shortcut, { [weak self] in self?.toggleMenu() })])
+        hotKeys.set([(shortcut, { [weak self] in self?.togglePanel() })])
+    }
+
+    func clearHistory() {
+        history.clear()
     }
 
     private func record(types: [String]) {
-        guard ClipboardHistoryRule.shouldRecord(types: types), let clip = Clip.read(text: clipboard.text, data: clipboard.data)
+        guard ClipboardHistoryRule.shouldRecord(types: types),
+              let clip = Clip.read(text: clipboard.text, data: clipboard.data)
         else { return }
-        history.add(clip)
+        history.add(HistoryEntry(clip: clip, source: Self.currentSource(), date: Date()))
     }
 
-    // MARK: - Menu
+    /// Quem copiou é o app da frente.
+    private static func currentSource() -> ClipSource? {
+        guard let app = NSWorkspace.shared.frontmostApplication, let name = app.localizedName else { return nil }
+        let title = Accessibility.isTrusted ? AXWindow.focused()?.title : nil
+        return ClipSource(appName: name, appURL: app.bundleURL, windowTitle: title)
+    }
 
-    private func toggleMenu() {
-        if let openMenu {
-            openMenu.cancelTracking()
+    // MARK: - Painel
+
+    private func togglePanel() {
+        guard panel == nil else {
+            closePanel()
             return
         }
-        let menu = makeMenu()
-        openMenu = menu
-        // `popUp` só volta quando o menu fecha, então sai antes do handler do atalho.
-        DispatchQueue.main.async { [weak self] in
-            menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
-            self?.openMenu = nil
-        }
-    }
-
-    private func makeMenu() -> NSMenu {
-        let menu = NSMenu()
-        guard !history.items.isEmpty else {
-            menu.addItem(withTitle: String(localized: "Nothing copied yet"), action: nil, keyEquivalent: "")
-            return menu
-        }
-
-        for (index, clip) in history.items.enumerated() {
-            // Os nove primeiros também colam direto pelo número.
-            let number = index < 9 ? String(index + 1) : nil
-            menu.addItem(makeItem(for: clip, number: number))
-            if let number { menu.addItem(makeNumberKey(number, for: clip)) }
-        }
-        menu.addItem(.separator())
-        menu.addItem(ActionMenuItem(String(localized: "Clear history")) { [weak self] in
-            self?.history.clear()
+        let model = HistoryPanelModel(entries: history.entries)
+        let panel = HistoryPanel(model: model, onRun: { [weak self, weak model] action, id in
+            guard let self, let model else { return }
+            run(action, on: id, in: model)
+        }, onClose: { [weak self] in
+            self?.closePanel()
         })
-        return menu
+        self.panel = panel
+        panel.show()
     }
 
-    /// Clicar numa cópia abre o que dá pra fazer com ela.
-    private func makeItem(for clip: Clip, number: String?) -> NSMenuItem {
-        let options = NSMenu()
-        options.addItem(ActionMenuItem(String(localized: "Paste")) { [weak self] in
-            self?.paste(clip)
-        })
+    private func closePanel() {
+        // Esconder o painel tira o foco dele, o que chama isto de novo: por isso o nil vem antes.
+        guard let panel else { return }
+        self.panel = nil
+        panel.orderOut(nil)
+    }
 
-        let item = NSMenuItem()
-        item.submenu = options
-        let prefix = number.map { "\($0)  " } ?? ""
-        switch clip {
-        case let .text(text, _):
-            item.title = prefix + ClipboardHistoryRule.label(for: text)
-            options.addItem(ActionMenuItem(String(localized: "Paste as plain text")) { [weak self] in
-                self?.paste(clip, as: .text(text, formats: [:]))
-            })
-        case let .image(image):
-            item.title = prefix + String(localized: "Image \("\(image.width) × \(image.height)")")
-            // A miniatura tem o dobro dos pontos, pra ficar nítida em tela Retina.
-            item.image = NSImage(cgImage: image.thumbnail,
-                                 size: NSSize(width: image.thumbnail.width / 2, height: image.thumbnail.height / 2))
+    private func run(_ action: ClipAction, on id: HistoryEntry.ID, in model: HistoryPanelModel) {
+        guard let entry = history.entries.first(where: { $0.id == id }) else { return }
+        switch (action, entry.clip) {
+        case (.remove, _):
+            history.remove(id)
+            model.browser.remove(id)
+        case let (.pastePlain, .text(text, _)):
+            paste(entry, as: .text(text, formats: [:]))
+        case (.paste, _), (.pastePlain, .image):
+            paste(entry, as: entry.clip)
         }
-
-        options.addItem(.separator())
-        options.addItem(ActionMenuItem(String(localized: "Remove from history")) { [weak self] in
-            self?.history.remove(clip)
-        })
-        return item
     }
 
-    /// Item com submenu não responde a tecla, então o número fica num item escondido.
-    private func makeNumberKey(_ number: String, for clip: Clip) -> NSMenuItem {
-        let item = ActionMenuItem(number, key: number) { [weak self] in
-            self?.paste(clip)
-        }
-        item.keyEquivalentModifierMask = []
-        item.isHidden = true
-        item.allowsKeyEquivalentWhenHidden = true
-        return item
-    }
-
-    /// Cola `version`, ou a cópia como veio. O histórico guarda sempre a original, com a formatação.
+    /// O histórico guarda sempre a cópia original, com a formatação.
     /// Sem a permissão, o conteúdo fica copiado e dá pra colar com ⌘V.
-    private func paste(_ clip: Clip, as version: Clip? = nil) {
-        clipboard.write((version ?? clip).representations)
-        history.add(clip)
+    private func paste(_ entry: HistoryEntry, as version: Clip) {
+        closePanel()
+        clipboard.write(version.representations)
+        history.add(entry)
         guard Accessibility.isTrusted else {
             Accessibility.requestAccess()
             return
         }
-        // Espera o menu fechar, senão o ⌘V cai nele.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [clipboard] in
+        // Espera o teclado voltar pro app da frente, senão o ⌘V se perde.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [clipboard] in
             clipboard.paste()
         }
     }

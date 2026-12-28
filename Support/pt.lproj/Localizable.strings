@@ -59,14 +59,19 @@
 /* Fixes/ClipboardHistory/ClipboardHistoryFix.swift */
 "Clipboard history" = "Histórico do que copiei";
 "A shortcut shows the last %lld things you copied. Choose one to paste it." = "Um atalho mostra as últimas %lld coisas que você copiou. Escolha uma pra colar.";
+
+/* Fixes/ClipboardHistory/HistoryPanelView.swift */
 "Paste" = "Colar";
 "Paste as plain text" = "Colar como texto sem formatação";
 "Remove from history" = "Remover do histórico";
 "Image %@" = "Imagem %@";
 "Nothing copied yet" = "Nada copiado ainda";
-"Clear history" = "Limpar histórico";
+"Nothing found" = "Nada encontrado";
+"Press S to search" = "Aperte S pra buscar";
+"Search" = "Buscar";
 
 /* Fixes/ClipboardHistory/ClipboardHistorySettingsView.swift */
+"Clear history" = "Limpar histórico";
 "Remember what I copy" = "Guardar o que eu copio";
 "Text and images, never saved to disk: quitting or turning this off erases it. Passwords marked as private by the app you copy from are skipped." = "Texto e imagens, nunca em disco: sair do app ou desligar isto apaga tudo. Senhas que o app de origem marca como privadas ficam de fora.";
 "Remendo can paste for you" = "O Remendo pode colar por você";
