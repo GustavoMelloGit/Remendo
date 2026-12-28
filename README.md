@@ -29,6 +29,16 @@ Change the shortcuts in menu → **Move between displays…**.
 It needs the Accessibility permission, which Remendo asks for on first use.
 The permission is tied to the signing certificate (see [Signing](#signing)).
 
+### 3. Clipboard history
+
+⌃⌘V opens a menu at the pointer with the last 20 texts and images you copied.
+Click a text to choose between **Paste** and **Paste as plain text**; click an image to paste it. Press 1–9 to paste one of the first nine right away.
+Change the shortcut or turn it off in menu → **Clipboard history…**.
+
+The history lives only in memory: quitting Remendo erases it. Above 200 MB, the oldest copies go first. Files and passwords marked as private (as password managers do) are skipped.
+
+Pasting needs the Accessibility permission. Without it, your choice is copied and you paste it with ⌘V.
+
 ## Install
 
 **You need:** a Mac with Apple Silicon and macOS 13 or later.
@@ -114,6 +124,8 @@ Sources/Remendo/
 │   ├── Shortcut.swift          keyboard shortcut (key + modifiers)
 │   ├── ShortcutRecorder.swift  button that records a shortcut
 │   ├── HotKeys.swift           global shortcuts (Carbon)
+│   ├── Clipboard.swift         watches, writes and pastes the clipboard
+│   ├── Accessibility.swift     Accessibility permission
 │   └── Updater.swift           auto update (Sparkle)
 └── Fixes/
     ├── LinkRouter/
@@ -122,11 +134,16 @@ Sources/Remendo/
     │   ├── RoutingRule.swift             the decision rule
     │   ├── LinkRouterSettingsView.swift  settings page
     │   └── LinkRouterFix.swift           ties it all together
-    └── WindowMover/
-        ├── ScreenRule.swift              neighboring display and where the window lands on it
-        ├── AXWindow.swift                reads and moves the window (Accessibility)
-        ├── WindowMoverSettingsView.swift settings page
-        └── WindowMoverFix.swift          ties it all together
+    ├── WindowMover/
+    │   ├── ScreenRule.swift              neighboring display and where the window lands on it
+    │   ├── AXWindow.swift                reads and moves the window (Accessibility)
+    │   ├── WindowMoverSettingsView.swift settings page
+    │   └── WindowMoverFix.swift          ties it all together
+    └── ClipboardHistory/
+        ├── Clip.swift                         a copied text or image
+        ├── ClipboardHistoryRule.swift         what is kept and how it shows in the menu
+        ├── ClipboardHistorySettingsView.swift settings page
+        └── ClipboardHistoryFix.swift          ties it all together
 Tests/RemendoTests/           rule tests (Swift Testing)
 Support/Info.plist            registers http/https
 Support/pt.lproj/             Portuguese translation (English is in the code)

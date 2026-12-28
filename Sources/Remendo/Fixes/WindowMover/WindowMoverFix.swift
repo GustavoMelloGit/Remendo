@@ -40,8 +40,8 @@ final class WindowMoverFix: Fix {
     // MARK: - Mover
 
     func moveFocusedWindow(_ direction: Direction) {
-        guard AXWindow.isTrusted else {
-            AXWindow.requestAccess()
+        guard Accessibility.isTrusted else {
+            Accessibility.requestAccess()
             return
         }
         guard let window = AXWindow.focused(), !window.isFullScreen, let frame = window.frame else { return }

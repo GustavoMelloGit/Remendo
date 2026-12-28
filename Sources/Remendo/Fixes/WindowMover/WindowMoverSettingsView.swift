@@ -9,7 +9,7 @@ struct WindowMoverSettingsView: View {
 
     @State private var shortcuts = Settings.windowMoverShortcuts
     @State private var recording: Direction?
-    @State private var isTrusted = AXWindow.isTrusted
+    @State private var isTrusted = Accessibility.isTrusted
 
     var body: some View {
         Group {
@@ -30,7 +30,7 @@ struct WindowMoverSettingsView: View {
                 } else {
                     LabeledContent {
                         Button("Allow…") {
-                            AXWindow.requestAccess()
+                            Accessibility.requestAccess()
                         }
                     } label: {
                         Caption("Remendo can't move windows",
@@ -105,7 +105,7 @@ struct WindowMoverSettingsView: View {
     }
 
     private func refresh() {
-        isTrusted = AXWindow.isTrusted
+        isTrusted = Accessibility.isTrusted
     }
 }
 

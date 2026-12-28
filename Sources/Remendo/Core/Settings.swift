@@ -10,6 +10,8 @@ enum Settings {
         static let routerEnabled = "linkRouter.enabled"
         static let windowMoverEnabled = "windowMover.enabled"
         static let windowMoverShortcuts = "windowMover.shortcuts"
+        static let clipboardHistoryEnabled = "clipboardHistory.enabled"
+        static let clipboardHistoryShortcut = "clipboardHistory.shortcut"
     }
 
     /// O navegador "padrão" do ponto de vista do usuário.
@@ -41,5 +43,25 @@ enum Settings {
             return saved
         }
         set { defaults.set(try? JSONEncoder().encode(newValue), forKey: Key.windowMoverShortcuts) }
+    }
+
+    /// Quando desligado, nada do que é copiado fica guardado.
+    static var clipboardHistoryEnabled: Bool {
+        get { defaults.object(forKey: Key.clipboardHistoryEnabled) as? Bool ?? true }
+        set { defaults.set(newValue, forKey: Key.clipboardHistoryEnabled) }
+    }
+
+    /// `nil` é "sem atalho", guardado como lista vazia pra não se confundir com "nunca mexeu".
+    static var clipboardHistoryShortcut: Shortcut? {
+        get {
+            guard let data = defaults.data(forKey: Key.clipboardHistoryShortcut),
+                  let saved = try? JSONDecoder().decode([Shortcut].self, from: data)
+            else { return ClipboardHistoryFix.defaultShortcut }
+            return saved.first
+        }
+        set {
+            let list = newValue.map { [$0] } ?? []
+            defaults.set(try? JSONEncoder().encode(list), forKey: Key.clipboardHistoryShortcut)
+        }
     }
 }

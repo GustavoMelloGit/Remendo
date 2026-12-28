@@ -55,3 +55,22 @@
 "Several, including the default" = "Vários, e o padrão é um deles";
 "Several, without the default" = "Vários, sem o padrão";
 "The last one used" = "O usado por último";
+
+/* Fixes/ClipboardHistory/ClipboardHistoryFix.swift */
+"Clipboard history" = "Histórico do que copiei";
+"A shortcut shows the last %lld things you copied. Choose one to paste it." = "Um atalho mostra as últimas %lld coisas que você copiou. Escolha uma pra colar.";
+"Paste" = "Colar";
+"Paste as plain text" = "Colar como texto sem formatação";
+"Image %@" = "Imagem %@";
+"Nothing copied yet" = "Nada copiado ainda";
+"Clear history" = "Limpar histórico";
+
+/* Fixes/ClipboardHistory/ClipboardHistorySettingsView.swift */
+"Remember what I copy" = "Guardar o que eu copio";
+"Text and images, never saved to disk: quitting or turning this off erases it. Passwords marked as private by the app you copy from are skipped." = "Texto e imagens, nunca em disco: sair do app ou desligar isto apaga tudo. Senhas que o app de origem marca como privadas ficam de fora.";
+"Remendo can paste for you" = "O Remendo pode colar por você";
+"Remendo can't paste for you" = "O Remendo não pode colar por você";
+"What you choose is only copied, and you paste it with ⌘V." = "O que você escolher só fica copiado, e você cola com ⌘V.";
+"Show history" = "Mostrar histórico";
+"Shortcut" = "Atalho";
+"Restore default" = "Restaurar padrão";
