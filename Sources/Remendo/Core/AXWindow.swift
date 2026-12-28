@@ -2,19 +2,10 @@ import AppKit
 import ApplicationServices
 
 /// Janela de outro app, mexida pela API de Acessibilidade.
-/// O macOS só libera isso com a permissão de Acessibilidade (Ajustes do Sistema → Privacidade e Segurança).
+/// O macOS só libera isso com a permissão de `Accessibility`.
 struct AXWindow {
     private let window: AXUIElement
     private let app: AXUIElement
-
-    static var isTrusted: Bool {
-        AXIsProcessTrusted()
-    }
-
-    /// Mostra o pedido de permissão do macOS, que tem o botão pra abrir os Ajustes do Sistema.
-    static func requestAccess() {
-        AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
-    }
 
     /// A janela em foco do app da frente.
     static func focused() -> AXWindow? {
@@ -24,6 +15,13 @@ struct AXWindow {
               CFGetTypeID(window) == AXUIElementGetTypeID()
         else { return nil }
         return AXWindow(window: window as! AXUIElement, app: app)
+    }
+
+    var title: String? {
+        // App travado não pode travar o Remendo junto.
+        AXUIElementSetMessagingTimeout(window, 0.25)
+        guard let title = window.attribute(kAXTitleAttribute) as? String, !title.isEmpty else { return nil }
+        return title
     }
 
     /// Tela cheia de verdade vive num Space próprio e não dá pra mover.
