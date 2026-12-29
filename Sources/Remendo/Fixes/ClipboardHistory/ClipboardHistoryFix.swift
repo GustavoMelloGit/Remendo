@@ -5,6 +5,7 @@ import SwiftUI
 /// Fix 3: um atalho abre as últimas cópias (texto ou imagem) e cola a escolhida.
 /// O histórico fica só na memória: some ao sair do app ou desligar o fix.
 final class ClipboardHistoryFix: Fix {
+    let id = "clipboardHistory"
     let title = String(localized: "Clipboard history")
     let symbol = "doc.on.clipboard"
     let summary = String(localized: "A shortcut shows the last \(ClipboardHistory.limit) things you copied. Choose one to paste it.")

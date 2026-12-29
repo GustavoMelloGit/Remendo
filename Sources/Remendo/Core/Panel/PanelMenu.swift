@@ -5,11 +5,14 @@ import SwiftUI
 /// É um menu do macOS, e é ele que abre os submenus quando o mouse passa.
 final class PanelMenu: NSMenu, NSMenuDelegate {
     private let fixes: [Fix]
+    private let arrangement: () -> PanelArrangement
     private let showSettings: (Fix?) -> Void
     private let meters = MetersModel()
 
-    init(fixes: [Fix], showSettings: @escaping (Fix?) -> Void) {
+    /// `arrangement` é lido toda vez que o painel abre.
+    init(fixes: [Fix], arrangement: @escaping () -> PanelArrangement, showSettings: @escaping (Fix?) -> Void) {
         self.fixes = fixes
+        self.arrangement = arrangement
         self.showSettings = showSettings
         super.init(title: "")
         delegate = self
@@ -23,12 +26,22 @@ final class PanelMenu: NSMenu, NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         removeAllItems()
         addItem(glassItem())
-        addItem(viewItem(MetersView(model: meters) { [weak self] tab in
-            self?.closeAndRun { Task { await ActivityMonitor.open(tab) } }
-        }))
-        addItem(.separator())
-        fixes.forEach { addItem(row(for: $0)) }
-        addItem(.separator())
+        // Os medidores ficam entre separadores, onde quer que estejam.
+        var previous: PanelItem?
+        for item in visibleItems() {
+            if let previous, previous == .meters || item == .meters {
+                addItem(.separator())
+            }
+            if item == .meters {
+                addItem(metersItem())
+            } else if let fix = fixes.first(where: { .fix($0) == item }) {
+                addItem(row(for: fix))
+            }
+            previous = item
+        }
+        if previous != nil {
+            addItem(.separator())
+        }
         addItem(viewItem(PanelFooter(
             showSettings: { [weak self] in self?.closeAndRun { self?.showSettings(nil) } },
             quit: { [weak self] in self?.closeAndRun { NSApp.terminate(nil) } }
@@ -38,6 +51,7 @@ final class PanelMenu: NSMenu, NSMenuDelegate {
     }
 
     func menuWillOpen(_ menu: NSMenu) {
+        guard visibleItems().contains(.meters) else { return }
         meters.start()
     }
 
@@ -46,6 +60,16 @@ final class PanelMenu: NSMenu, NSMenuDelegate {
     }
 
     // MARK: - Itens
+
+    private func visibleItems() -> [PanelItem] {
+        arrangement().visible([.meters] + fixes.map(PanelItem.fix))
+    }
+
+    private func metersItem() -> NSMenuItem {
+        viewItem(MetersView(model: meters) { [weak self] tab in
+            self?.closeAndRun { Task { await ActivityMonitor.open(tab) } }
+        })
+    }
 
     private func row(for fix: Fix) -> NSMenuItem {
         switch fix.panelControl() {

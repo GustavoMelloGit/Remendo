@@ -7,6 +7,8 @@ enum Settings {
     /// Também usadas pelo `@AppStorage` das telas de ajustes.
     enum Key {
         static let glassTransparency = "general.glassTransparency"
+        static let panelOrder = "general.panelOrder"
+        static let hiddenPanelItems = "general.hiddenPanelItems"
         static let preferredBrowser = "linkRouter.preferredBrowserBundleID"
         static let routerEnabled = "linkRouter.enabled"
         static let windowMoverEnabled = "windowMover.enabled"
@@ -22,6 +24,19 @@ enum Settings {
     static var glassTransparency: Double {
         get { defaults.object(forKey: Key.glassTransparency) as? Double ?? GlassTransparency.system }
         set { defaults.set(newValue, forKey: Key.glassTransparency) }
+    }
+
+    static var panelArrangement: PanelArrangement {
+        get {
+            PanelArrangement(
+                order: (defaults.stringArray(forKey: Key.panelOrder) ?? []).map(PanelItem.init),
+                hidden: Set((defaults.stringArray(forKey: Key.hiddenPanelItems) ?? []).map(PanelItem.init))
+            )
+        }
+        set {
+            defaults.set(newValue.order.map(\.id), forKey: Key.panelOrder)
+            defaults.set(newValue.hidden.map(\.id).sorted(), forKey: Key.hiddenPanelItems)
+        }
     }
 
     /// O navegador "padrão" do ponto de vista do usuário.

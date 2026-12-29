@@ -3,6 +3,7 @@ import SwiftUI
 
 /// Fix 5: bloqueia o teclado por um tempo, pra limpar sem digitar nada.
 final class KeyboardCleaningFix: Fix {
+    let id = "keyboardCleaning"
     let title = String(localized: "Keyboard cleaning")
     let symbol = "keyboard"
     let summary = String(localized: "Locks the keyboard so you can wipe it without typing anything.")
