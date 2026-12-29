@@ -7,6 +7,9 @@ final class CleaningController: ObservableObject {
         didSet { updateTimer() }
     }
 
+    /// Chamado quando o bloqueio cai e a limpeza acaba antes da hora, já com ela encerrada.
+    var onInterruption: (Error) -> Void = { _ in }
+
     private let blocker: KeyboardBlocking
     private let now: () -> Date
     private let limit: () -> TimeInterval
@@ -46,8 +49,8 @@ final class CleaningController: ObservableObject {
         do {
             try blocker.renew()
         } catch {
-            NSLog("Remendo: %@", String(describing: error))
             try end()
+            onInterruption(error)
         }
     }
 

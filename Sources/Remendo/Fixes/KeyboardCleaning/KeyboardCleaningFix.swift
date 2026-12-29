@@ -27,6 +27,11 @@ final class KeyboardCleaningFix: Fix {
             suspensionBehavior: .deliverImmediately
         )
         panel.follow(controller)
+        controller.onInterruption = { [weak self] error in
+            NSLog("Remendo: %@", String(describing: error))
+            // O alerta prende quem o chama, e aqui quem chama é o timer da limpeza.
+            RunLoop.main.perform(inModes: [.default]) { self?.showInterruption(error) }
+        }
     }
 
     func stop() {
@@ -41,9 +46,9 @@ final class KeyboardCleaningFix: Fix {
         } catch KeyboardBlockerError.notAllowed {
             Accessibility.requestAccess()
         } catch KeyboardBlockerError.secureInput {
-            showRefusal(String(localized: "An app is protecting what you type, as password fields do. Close that field and try again."))
+            showAlert(Self.refusalTitle, String(localized: "An app is protecting what you type, as password fields do. Close that field and try again."))
         } catch KeyboardBlockerError.refused {
-            showRefusal(String(localized: "macOS refused to lock the keyboard."))
+            showAlert(Self.refusalTitle, String(localized: "macOS refused to lock the keyboard."))
         } catch {
             NSLog("Remendo: %@", String(describing: error))
             NSSound.beep()
@@ -59,10 +64,24 @@ final class KeyboardCleaningFix: Fix {
         }
     }
 
-    private func showRefusal(_ text: String) {
+    private func showInterruption(_ error: Error) {
+        let reason = switch error {
+        case KeyboardBlockerError.secureInput:
+            String(localized: "An app started protecting what you type, as password fields do, and macOS doesn't let Remendo lock the keyboard then.")
+        case KeyboardBlockerError.notAllowed:
+            String(localized: "Remendo lost the Accessibility permission.")
+        default:
+            String(localized: "macOS refused to lock the keyboard.")
+        }
+        showAlert(String(localized: "The keyboard was unlocked early"), reason)
+    }
+
+    private static let refusalTitle = String(localized: "The keyboard wasn't locked")
+
+    private func showAlert(_ title: String, _ text: String) {
         let alert = NSAlert()
         alert.alertStyle = .warning
-        alert.messageText = String(localized: "The keyboard wasn't locked")
+        alert.messageText = title
         alert.informativeText = text
         NSApp.activate(ignoringOtherApps: true)
         alert.runModal()

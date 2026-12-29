@@ -131,6 +131,9 @@
 "Locks the keyboard so you can wipe it without typing anything." = "Bloqueia o teclado pra você passar um pano sem digitar nada.";
 "The keyboard wasn't locked" = "O teclado não foi bloqueado";
 "An app is protecting what you type, as password fields do. Close that field and try again." = "Um app está protegendo o que você digita, como fazem os campos de senha. Feche esse campo e tente de novo.";
+"The keyboard was unlocked early" = "O teclado foi desbloqueado antes da hora";
+"An app started protecting what you type, as password fields do, and macOS doesn't let Remendo lock the keyboard then." = "Um app começou a proteger o que você digita, como fazem os campos de senha, e nessa hora o macOS não deixa o Remendo bloquear o teclado.";
+"Remendo lost the Accessibility permission." = "O Remendo perdeu a permissão de Acessibilidade.";
 "macOS refused to lock the keyboard." = "O macOS se recusou a bloquear o teclado.";
 "Keyboard locked" = "Teclado bloqueado";
 "Unlock" = "Desbloquear";

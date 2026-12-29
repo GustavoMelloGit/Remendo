@@ -64,14 +64,33 @@ struct CleaningControllerTests {
         #expect(controller.state == .idle)
     }
 
-    @Test("se o bloqueio cai no meio, a limpeza acaba em vez de fingir que continua")
+    @Test("se o bloqueio cai no meio, a limpeza acaba e o motivo é avisado uma vez, já com o teclado de volta")
     func lostBlock() throws {
         let controller = makeController()
+        var reported: [KeyboardBlockerError] = []
+        controller.onInterruption = { error in
+            #expect(controller.state == .idle)
+            reported.append(error as! KeyboardBlockerError)
+        }
         try controller.start()
         keyboard.renewError = .secureInput
         try controller.check()
+        try controller.check()
         #expect(controller.state == .idle)
         #expect(!keyboard.isBlocked)
+        #expect(reported == [.secureInput])
+    }
+
+    @Test("acabar pelo tempo ou pelo usuário não é interrupção")
+    func plannedEndings() throws {
+        let controller = makeController()
+        controller.onInterruption = { Issue.record("avisou \($0)") }
+        try controller.start()
+        try controller.end()
+        try controller.start()
+        clock.now += 120
+        try controller.check()
+        #expect(controller.state == .idle)
     }
 
     @Test("começar de novo é erro e não estica o limite")

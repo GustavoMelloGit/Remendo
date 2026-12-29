@@ -82,7 +82,7 @@ macOS has a single switch for lid sleep, shared by every app and impossible to r
 
 Locks the keyboard so you can wipe it without typing anything. Turn it on in the menu and a small window shows the time left.
 
-It ends when you click **Unlock** or after 2 minutes. Change the limit in menu → **Keyboard cleaning**. It also ends if the Mac sleeps, the screen locks or Remendo quits.
+It ends when you click **Unlock** or after 2 minutes. Change the limit in menu → **Keyboard cleaning**. It also ends if the Mac sleeps, the screen locks or Remendo quits. If an app starts protecting what you type, as password fields do, it ends early and tells you why.
 
 The power button and Touch ID keep working. It needs the Accessibility permission, which Remendo asks for on first use.
 
