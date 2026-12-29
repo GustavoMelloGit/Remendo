@@ -50,7 +50,9 @@ struct GeneralSettingsView: View {
 
 /// Lista dos itens do painel. Arrastar muda a ordem e a chave esconde.
 private struct PanelArrangementList: View {
-    private static let rowHeight: CGFloat = 32
+    /// Medidas das linhas do `Form`, pra lista não destoar das outras seções.
+    private static let rowHeight: CGFloat = 37
+    private static let rowMargin: CGFloat = 4
 
     let fixes: [Fix]
 
@@ -74,6 +76,10 @@ private struct PanelArrangementList: View {
                         .controlSize(.mini)
                 }
                 .frame(height: Self.rowHeight)
+                .overlay(alignment: .bottom) {
+                    if item != items.last { Divider() }
+                }
+                .padding(.horizontal, Self.rowMargin)
                 .listRowInsets(EdgeInsets())
                 .listRowSeparator(.hidden)
                 .accessibilityElement(children: .combine)
