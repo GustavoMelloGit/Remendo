@@ -22,7 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         item.button?.image = MenuBarIcon.make()
 
-        item.menu = PanelMenu(fixes: fixes) { [weak self] fix in
+        item.menu = PanelMenu(fixes: fixes, hiddenItems: { Settings.hiddenPanelItems }) { [weak self] fix in
             self?.settingsWindow.show(fix)
         }
         statusItem = item

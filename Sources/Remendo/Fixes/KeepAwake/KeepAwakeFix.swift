@@ -3,6 +3,7 @@ import SwiftUI
 
 /// Fix 4: o Mac continua acordado com a tampa fechada, por um tempo.
 final class KeepAwakeFix: Fix {
+    let id = "keepAwake"
     let title = String(localized: "Keep awake")
     let symbol = "laptopcomputer"
     let summary = String(localized: "Your Mac keeps running with the lid closed, even on battery and without an external display.")

@@ -5,6 +5,9 @@ import SwiftUI
 /// Pra adicionar um fix novo: crie uma classe que conforma com `Fix`
 /// e registre ela em `AppDelegate.fixes`.
 protocol Fix: AnyObject {
+    /// Identifica o fix nas preferências. Não muda com a língua nem entre versões.
+    var id: String { get }
+
     /// Nome que aparece no painel e na barra lateral da janela de ajustes.
     var title: String { get }
 

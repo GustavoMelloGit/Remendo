@@ -16,7 +16,7 @@ final class SettingsWindow {
     /// Abre a janela (ou traz pra frente) mostrando `fix`, ou a última página vista.
     func show(_ fix: Fix? = nil) {
         if let fix {
-            navigation.selection = .fix(title: fix.title)
+            navigation.selection = .fix(id: fix.id)
         } else if navigation.selection == nil {
             navigation.selection = .general
         }
@@ -44,7 +44,7 @@ final class SettingsWindow {
 
 private enum SettingsPage: Hashable {
     case general
-    case fix(title: String)
+    case fix(id: String)
 }
 
 /// Qual página está selecionada na barra lateral. A lista usa `nil` quando não há seleção.
@@ -61,8 +61,8 @@ private struct SettingsView: View {
         NavigationSplitView {
             List(selection: $navigation.selection) {
                 Label("General", systemImage: "gearshape").tag(SettingsPage.general)
-                ForEach(fixes, id: \.title) { fix in
-                    Label(fix.title, systemImage: fix.symbol).tag(SettingsPage.fix(title: fix.title))
+                ForEach(fixes, id: \.id) { fix in
+                    Label(fix.title, systemImage: fix.symbol).tag(SettingsPage.fix(id: fix.id))
                 }
             }
             .navigationSplitViewColumnWidth(min: 180, ideal: 200, max: 260)
@@ -70,9 +70,9 @@ private struct SettingsView: View {
             Form {
                 switch navigation.selection {
                 case .general:
-                    GeneralSettingsView(checkForUpdates: checkForUpdates)
-                case let .fix(title):
-                    if let fix = fixes.first(where: { $0.title == title }) {
+                    GeneralSettingsView(fixes: fixes, checkForUpdates: checkForUpdates)
+                case let .fix(id):
+                    if let fix = fixes.first(where: { $0.id == id }) {
                         FixHeader(fix: fix)
                         fix.settingsView()
                     }

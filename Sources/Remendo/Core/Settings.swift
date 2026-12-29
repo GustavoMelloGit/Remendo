@@ -7,6 +7,7 @@ enum Settings {
     /// Também usadas pelo `@AppStorage` das telas de ajustes.
     enum Key {
         static let glassTransparency = "general.glassTransparency"
+        static let hiddenPanelItems = "general.hiddenPanelItems"
         static let preferredBrowser = "linkRouter.preferredBrowserBundleID"
         static let routerEnabled = "linkRouter.enabled"
         static let windowMoverEnabled = "windowMover.enabled"
@@ -22,6 +23,12 @@ enum Settings {
     static var glassTransparency: Double {
         get { defaults.object(forKey: Key.glassTransparency) as? Double ?? GlassTransparency.system }
         set { defaults.set(newValue, forKey: Key.glassTransparency) }
+    }
+
+    /// Guarda os escondidos, e não os visíveis, pra um fix novo já aparecer no painel.
+    static var hiddenPanelItems: Set<PanelItem> {
+        get { Set((defaults.stringArray(forKey: Key.hiddenPanelItems) ?? []).map(PanelItem.init)) }
+        set { defaults.set(newValue.map(\.id).sorted(), forKey: Key.hiddenPanelItems) }
     }
 
     /// O navegador "padrão" do ponto de vista do usuário.

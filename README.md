@@ -8,7 +8,7 @@ Available in English and Portuguese. It follows your Mac's language, and uses En
 
 Click the bandage icon in the menu bar. Three rings show how much CPU, memory and disk is in use, green, then orange from 75% and red from 90%. Hover one to see the number, click it to open Activity Monitor on that tab.
 
-Below them, each fix has a switch, and **Keep awake** has a submenu. Click a fix's name to open its settings. **Settings** also has a General page, to open Remendo at login, check for updates and, on macOS 26, set how transparent the menu and floating windows are.
+Below them, each fix has a switch, and **Keep awake** has a submenu. Click a fix's name to open its settings. **Settings** also has a General page, to choose what shows up in the menu, open Remendo at login, check for updates and, on macOS 26, set how transparent the menu and floating windows are.
 
 ## Fixes
 
@@ -154,6 +154,7 @@ macOS ties the Accessibility permission to this certificate, so it survives buil
 2. Write a class that conforms to `Fix` (`Sources/Remendo/Core/Fix.swift`).
    `settingsView()` returns the sections (`Section`) of the fix's page in the settings window.
 3. Register it in `AppDelegate.fixes`. It gets a row in the menu and a page in the sidebar.
+   Its `id` is saved in the preferences, so never change it.
 4. Decision logic goes in a `<Name>Rule.swift` without AppKit, with tests in `Tests/RemendoTests/`.
 5. `panelControl()` says what the row has: a switch or a submenu. To undo something when the app quits, use `stop()`.
 6. Write the interface text in English and add the Portuguese translation to `Support/pt.lproj/Localizable.strings`.

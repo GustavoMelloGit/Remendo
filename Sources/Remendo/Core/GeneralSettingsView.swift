@@ -3,9 +3,11 @@ import SwiftUI
 
 /// Ajustes do app, que não são de nenhum fix.
 struct GeneralSettingsView: View {
+    let fixes: [Fix]
     let checkForUpdates: () -> Void
 
     @AppStorage(Settings.Key.glassTransparency) private var transparency = GlassTransparency.system
+    @State private var hiddenPanelItems = Settings.hiddenPanelItems
     @State private var launchesAtLogin = LaunchAtLogin.isEnabled
 
     var body: some View {
@@ -15,6 +17,14 @@ struct GeneralSettingsView: View {
                     Caption("Transparency", detail: "For the menu and floating windows. The middle is the macOS default.")
                 }
             }
+        }
+        Section {
+            Toggle("CPU, memory and disk", isOn: isShown(.meters))
+            ForEach(fixes, id: \.id) { fix in
+                Toggle(fix.title, isOn: isShown(.fix(fix)))
+            }
+        } header: {
+            Caption("Show in the menu", detail: "Hiding a fix doesn't turn it off.")
         }
         Section {
             Toggle("Open at login", isOn: Binding {
@@ -34,6 +44,19 @@ struct GeneralSettingsView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             // Também dá pra mudar nos Ajustes do Sistema, fora daqui.
             refresh()
+        }
+    }
+
+    private func isShown(_ item: PanelItem) -> Binding<Bool> {
+        Binding {
+            !hiddenPanelItems.contains(item)
+        } set: { isShown in
+            if isShown {
+                hiddenPanelItems.remove(item)
+            } else {
+                hiddenPanelItems.insert(item)
+            }
+            Settings.hiddenPanelItems = hiddenPanelItems
         }
     }
 
