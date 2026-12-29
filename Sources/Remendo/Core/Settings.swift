@@ -12,6 +12,8 @@ enum Settings {
         static let windowMoverShortcuts = "windowMover.shortcuts"
         static let clipboardHistoryEnabled = "clipboardHistory.enabled"
         static let clipboardHistoryShortcut = "clipboardHistory.shortcut"
+        static let keepAwakeBatteryLimit = "keepAwake.batteryLimit"
+        static let keepAwakeLastEnding = "keepAwake.lastEnding"
     }
 
     /// O navegador "padrão" do ponto de vista do usuário.
@@ -63,5 +65,20 @@ enum Settings {
             let list = newValue.map { [$0] } ?? []
             defaults.set(try? JSONEncoder().encode(list), forKey: Key.clipboardHistoryShortcut)
         }
+    }
+
+    /// Fora da tomada, a sessão acordada encerra quando a bateria chega a esta porcentagem.
+    static var keepAwakeBatteryLimit: Int {
+        get { defaults.object(forKey: Key.keepAwakeBatteryLimit) as? Int ?? KeepAwakeRule.defaultBatteryLimit }
+        set { defaults.set(newValue, forKey: Key.keepAwakeBatteryLimit) }
+    }
+
+    /// Só pra mostrar por que a última sessão acabou. Não recomeça nada.
+    static var keepAwakeLastEnding: AwakeEnding? {
+        get {
+            defaults.data(forKey: Key.keepAwakeLastEnding)
+                .flatMap { try? JSONDecoder().decode(AwakeEnding.self, from: $0) }
+        }
+        set { defaults.set(try? JSONEncoder().encode(newValue), forKey: Key.keepAwakeLastEnding) }
     }
 }

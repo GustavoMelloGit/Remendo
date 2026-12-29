@@ -19,10 +19,18 @@ protocol Fix: AnyObject {
 
     /// Chamado uma vez quando o app termina de iniciar.
     func start()
+
+    /// Itens que controlam o fix direto no menu, logo abaixo do item dele. Lidos toda vez que o menu abre.
+    func menuItems() -> [NSMenuItem]
+
+    /// Chamado quando o app vai sair.
+    func stop()
 }
 
 extension Fix {
     func start() {}
+    func menuItems() -> [NSMenuItem] { [] }
+    func stop() {}
 }
 
 /// NSMenuItem que executa uma closure. Evita espalhar @objc selectors pelo código.
