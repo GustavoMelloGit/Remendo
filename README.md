@@ -4,6 +4,12 @@ A macOS menu bar app with small fixes for everyday annoyances.
 
 Available in English and Portuguese. It follows your Mac's language, and uses English for any other.
 
+## Menu
+
+Click the bandage icon in the menu bar. Three rings show how much CPU, memory and disk is in use, green, then orange from 75% and red from 90%. Hover one to see the number.
+
+Below them, each fix has a switch, and **Keep awake** has a submenu. Click a fix's name to open its settings. **Settings** also has a General page, to open Remendo at login, check for updates and, on macOS 26, set how transparent the menu and floating windows are.
+
 ## Fixes
 
 Each fix has its own page in the settings window. To open it, use the menu bar icon or open Remendo again from Finder or Spotlight.
@@ -18,13 +24,13 @@ When you click a link in any app, Remendo decides which browser it goes to:
 4. More than one open, but not the default → opens in the one you used last.
 
 For this to work, Remendo becomes the system "browser" and forwards each link.
-Your actual default browser is stored inside Remendo (menu → **Link router…** → **Default browser**).
+Your actual default browser is stored inside Remendo (menu → **Link router** → **Default browser**).
 
 ### 2. Move between displays
 
 ⌥⌘ + arrow sends the frontmost window to the neighboring display in that direction.
 A maximized window stays maximized; others keep their size and relative position on the display.
-Change the shortcuts in menu → **Move between displays…**.
+Change the shortcuts in menu → **Move between displays**.
 
 It needs the Accessibility permission, which Remendo asks for on first use.
 The permission is tied to the signing certificate (see [Signing](#signing)).
@@ -44,7 +50,7 @@ The permission is tied to the signing certificate (see [Signing](#signing)).
 | S | search the text, app or window |
 | Esc | leave the search, or close |
 
-Change the shortcut or turn it off in menu → **Clipboard history…**.
+Change the shortcut or turn it off in menu → **Clipboard history**.
 
 The history lives only in memory: quitting Remendo erases it. Above 200 MB, the oldest copies go first. Files and passwords marked as private (as password managers do) are skipped.
 
@@ -54,7 +60,8 @@ Pasting needs the Accessibility permission. Without it, your choice is copied an
 
 Your Mac keeps running with the lid closed, even on battery and without an external display. Use it to reach an app on your Mac from your phone, for example.
 
-Start a session for 1, 4 or 8 hours, or until you turn it off, from the menu or in menu → **Keep awake…**.
+Start a session for 1, 4 or 8 hours, or until you turn it off, from the menu or in **Settings** → **Keep awake**.
+Pick another duration during a session to switch to it, counting from that moment.
 The display can still turn off and the Mac can still lock.
 
 > [!WARNING]
@@ -71,6 +78,14 @@ Normal sleep comes back when the session ends or when you quit Remendo. If Remen
 
 macOS has a single switch for lid sleep, shared by every app and impossible to read. Another app that uses it, like AlDente, can put the Mac to sleep during a session, and ending a session also turns off what that app had set.
 
+### 5. Keyboard cleaning
+
+Locks the keyboard so you can wipe it without typing anything. Turn it on in the menu and a small window shows the time left.
+
+It ends when you click **Unlock** or after 2 minutes. Change the limit in menu → **Keyboard cleaning**. It also ends if the Mac sleeps, the screen locks or Remendo quits.
+
+The power button and Touch ID keep working. It needs the Accessibility permission, which Remendo asks for on first use.
+
 ## Install
 
 **You need:** a Mac with Apple Silicon and macOS 13 or later.
@@ -85,7 +100,7 @@ macOS has a single switch for lid sleep, shared by every app and impossible to r
 
 ### Turn on the link router
 
-1. Click the bandage icon → **Link router…**.
+1. Click the bandage icon → **Link router**.
 2. Check that **Default browser** shows the browser you normally use.
 3. Click **Receive links…** and confirm both macOS dialogs.
 
@@ -138,9 +153,9 @@ macOS ties the Accessibility permission to this certificate, so it survives buil
 1. Create a folder in `Sources/Remendo/Fixes/<FixName>/`.
 2. Write a class that conforms to `Fix` (`Sources/Remendo/Core/Fix.swift`).
    `settingsView()` returns the sections (`Section`) of the fix's page in the settings window.
-3. Register it in `AppDelegate.fixes`. It gets a menu item and a page in the sidebar.
+3. Register it in `AppDelegate.fixes`. It gets a row in the menu and a page in the sidebar.
 4. Decision logic goes in a `<Name>Rule.swift` without AppKit, with tests in `Tests/RemendoTests/`.
-5. To control the fix from the menu, return items in `menuItems()`. To undo something when the app quits, use `stop()`.
+5. `panelControl()` says what the row has: a switch or a submenu. To undo something when the app quits, use `stop()`.
 6. Write the interface text in English and add the Portuguese translation to `Support/pt.lproj/Localizable.strings`.
    SwiftUI literals are translated automatically; anywhere else, use `String(localized:)`. Without a translation, the English text shows up.
 
@@ -157,10 +172,19 @@ scripts/test.sh
 ```
 Sources/Remendo/
 ├── RemendoApp.swift          entry point
-├── AppDelegate.swift         menu bar and incoming links
+├── AppDelegate.swift         menu bar icon and incoming links
 ├── Core/
 │   ├── Fix.swift               fix protocol + ActionMenuItem
-│   ├── SettingsWindow.swift    settings window (sidebar with the fixes)
+│   ├── SettingsWindow.swift    settings window (sidebar with General and the fixes)
+│   ├── GeneralSettingsView.swift  General page
+│   ├── LaunchAtLogin.swift     opens Remendo at login
+│   ├── Panel/                  what the menu bar icon opens
+│   │   ├── PanelMenu.swift       the menu: meters, one row per fix, footer
+│   │   ├── PanelRows.swift       rows and footer
+│   │   └── Meters.swift          CPU, memory and disk rings
+│   ├── Glass.swift             glass background and its transparency
+│   ├── ResourceUsage.swift     reads CPU, memory and disk use
+│   ├── KeyboardBlocker.swift   swallows every key
 │   ├── Settings.swift          preferences (UserDefaults)
 │   ├── Caption.swift           title + explanation, used in the settings pages
 │   ├── Shortcut.swift          keyboard shortcut (key + modifiers)
@@ -191,11 +215,17 @@ Sources/Remendo/
     │   ├── HistoryPanelView.swift             what the panel shows
     │   ├── ClipboardHistorySettingsView.swift settings page
     │   └── ClipboardHistoryFix.swift          ties it all together
-    └── KeepAwake/
-        ├── KeepAwakeRule.swift         session states and when it ends
-        ├── KeepAwakeController.swift   runs the session
-        ├── KeepAwakeSettingsView.swift settings page
-        └── KeepAwakeFix.swift          ties it all together
+    ├── KeepAwake/
+    │   ├── KeepAwakeRule.swift         session states and when it ends
+    │   ├── KeepAwakeController.swift   runs the session
+    │   ├── KeepAwakeSettingsView.swift settings page
+    │   └── KeepAwakeFix.swift          ties it all together
+    └── KeyboardCleaning/
+        ├── KeyboardCleaningRule.swift         cleaning states and transitions
+        ├── CleaningController.swift           locks, counts and unlocks
+        ├── CleaningPanel.swift                floating window with the time left
+        ├── KeyboardCleaningSettingsView.swift settings page
+        └── KeyboardCleaningFix.swift          ties it all together
 Tests/RemendoTests/           rule tests (Swift Testing)
 Support/Info.plist            registers http/https
 Support/pt.lproj/             Portuguese translation (English is in the code)

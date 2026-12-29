@@ -55,7 +55,14 @@ final class WindowMoverFix: Fix {
         window.setFrame(ScreenRule.place(frame, from: screens[source].visibleFrame, to: screens[target].visibleFrame))
     }
 
-    // MARK: - Ajustes
+    // MARK: - Painel e ajustes
+
+    func panelControl() -> PanelControl {
+        .toggle(isOn: Settings.windowMoverEnabled) { [weak self] isOn in
+            Settings.windowMoverEnabled = isOn
+            self?.registerHotKeys()
+        }
+    }
 
     func settingsView() -> AnyView {
         AnyView(WindowMoverSettingsView(fix: self))

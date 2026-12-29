@@ -20,6 +20,19 @@ struct AwakeStateTests {
         #expect(try AwakeState.active(session).after(.end(ending)) == .ended(ending))
     }
 
+    @Test("sessão ativa troca de duração")
+    func replaces() throws {
+        let longer = AwakeSession(endsAt: now.addingTimeInterval(3600))
+        #expect(try AwakeState.active(session).after(.replace(longer)) == .active(longer))
+    }
+
+    @Test("sem sessão não há o que trocar", arguments: stopped)
+    func rejectsReplaceWhenStopped(state: AwakeState) {
+        #expect(throws: AwakeState.InvalidTransition(state: state, event: .replace(session))) {
+            try state.after(.replace(session))
+        }
+    }
+
     @Test("sem sessão não há o que encerrar", arguments: stopped)
     func rejectsEndWhenStopped(state: AwakeState) {
         #expect(throws: AwakeState.InvalidTransition(state: state, event: .end(ending))) {

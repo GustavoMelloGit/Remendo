@@ -1,22 +1,24 @@
 import AppKit
 import SwiftUI
 
-/// Janela de ajustes: barra lateral com os fixes e, ao lado, os ajustes do selecionado.
+/// Janela de ajustes: barra lateral com a página geral e os fixes e, ao lado, os ajustes do selecionado.
 final class SettingsWindow {
     private let fixes: [Fix]
+    private let checkForUpdates: () -> Void
     private let navigation = SettingsNavigation()
     private var window: NSWindow?
 
-    init(fixes: [Fix]) {
+    init(fixes: [Fix], checkForUpdates: @escaping () -> Void) {
         self.fixes = fixes
+        self.checkForUpdates = checkForUpdates
     }
 
-    /// Abre a janela (ou traz pra frente) mostrando `fix`, ou o último visto.
+    /// Abre a janela (ou traz pra frente) mostrando `fix`, ou a última página vista.
     func show(_ fix: Fix? = nil) {
         if let fix {
-            navigation.selection = fix.title
+            navigation.selection = .fix(title: fix.title)
         } else if navigation.selection == nil {
-            navigation.selection = fixes.first?.title
+            navigation.selection = .general
         }
 
         let window = self.window ?? makeWindow()
@@ -26,7 +28,7 @@ final class SettingsWindow {
     }
 
     private func makeWindow() -> NSWindow {
-        let root = SettingsView(fixes: fixes, navigation: navigation)
+        let root = SettingsView(fixes: fixes, checkForUpdates: checkForUpdates, navigation: navigation)
         let window = NSWindow(contentViewController: NSHostingController(rootView: root))
         window.title = "Remendo"
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
@@ -40,33 +42,45 @@ final class SettingsWindow {
     }
 }
 
-/// Qual fix está selecionado na barra lateral.
+private enum SettingsPage: Hashable {
+    case general
+    case fix(title: String)
+}
+
+/// Qual página está selecionada na barra lateral. A lista usa `nil` quando não há seleção.
 private final class SettingsNavigation: ObservableObject {
-    @Published var selection: String?
+    @Published var selection: SettingsPage? = .general
 }
 
 private struct SettingsView: View {
     let fixes: [Fix]
+    let checkForUpdates: () -> Void
     @ObservedObject var navigation: SettingsNavigation
-
-    private var selected: Fix? {
-        fixes.first { $0.title == navigation.selection }
-    }
 
     var body: some View {
         NavigationSplitView {
-            List(fixes, id: \.title, selection: $navigation.selection) { fix in
-                Label(fix.title, systemImage: fix.symbol)
+            List(selection: $navigation.selection) {
+                Label("General", systemImage: "gearshape").tag(SettingsPage.general)
+                ForEach(fixes, id: \.title) { fix in
+                    Label(fix.title, systemImage: fix.symbol).tag(SettingsPage.fix(title: fix.title))
+                }
             }
             .navigationSplitViewColumnWidth(min: 180, ideal: 200, max: 260)
         } detail: {
-            if let fix = selected {
-                Form {
-                    FixHeader(fix: fix)
-                    fix.settingsView()
+            Form {
+                switch navigation.selection {
+                case .general:
+                    GeneralSettingsView(checkForUpdates: checkForUpdates)
+                case let .fix(title):
+                    if let fix = fixes.first(where: { $0.title == title }) {
+                        FixHeader(fix: fix)
+                        fix.settingsView()
+                    }
+                case nil:
+                    EmptyView()
                 }
-                .formStyle(.grouped)
             }
+            .formStyle(.grouped)
         }
         .frame(minWidth: 640, minHeight: 460)
     }

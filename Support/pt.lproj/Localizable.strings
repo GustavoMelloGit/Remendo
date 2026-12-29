@@ -1,8 +1,19 @@
 /* Português. A chave é o texto em inglês que está no código; sem tradução aqui, aparece ela. */
 
-/* AppDelegate.swift */
+/* Core/GeneralSettingsView.swift */
+"Transparency" = "Transparência";
+"For the menu and floating windows. The middle is the macOS default." = "Vale pro menu e pras janelas flutuantes. No meio fica o padrão do macOS.";
 "Open at login" = "Abrir ao iniciar sessão";
 "Check for updates…" = "Procurar atualizações…";
+
+/* Core/SettingsWindow.swift */
+"General" = "Geral";
+
+/* Core/Panel */
+"Settings" = "Ajustes";
+"DISK" = "DISCO";
+
+/* AppDelegate.swift */
 "Quit" = "Sair";
 "Close window" = "Fechar janela";
 
@@ -93,6 +104,8 @@
 "Until I turn it off" = "Até eu desligar";
 "Active until you turn it off" = "Ativa até você desligar";
 "Active until %@" = "Ativa até %@";
+"on" = "ativo";
+"until %@" = "até %@";
 "macOS refused to stay awake (error %@)." = "O macOS se recusou a ficar acordado (erro %@).";
 "The battery is at %lld%%, within the limit you set." = "A bateria está em %lld%%, dentro do limite que você definiu.";
 "Your Mac is too hot." = "O Mac está quente demais.";
@@ -112,3 +125,18 @@
 "End when the battery reaches" = "Encerrar quando a bateria chegar a";
 "Only counts while the charger is unplugged." = "Só vale com o carregador desconectado.";
 "Your Mac may still stay awake with the lid closed. Restart it to go back to normal." = "O Mac ainda pode ficar acordado com a tampa fechada. Reinicie pra voltar ao normal.";
+
+/* Fixes/KeyboardCleaning */
+"Keyboard cleaning" = "Limpar teclado";
+"Locks the keyboard so you can wipe it without typing anything." = "Bloqueia o teclado pra você passar um pano sem digitar nada.";
+"The keyboard wasn't locked" = "O teclado não foi bloqueado";
+"An app is protecting what you type, as password fields do. Close that field and try again." = "Um app está protegendo o que você digita, como fazem os campos de senha. Feche esse campo e tente de novo.";
+"macOS refused to lock the keyboard." = "O macOS se recusou a bloquear o teclado.";
+"Keyboard locked" = "Teclado bloqueado";
+"Unlock" = "Desbloquear";
+"Unlock by itself after" = "Desbloquear sozinho depois de";
+"You can unlock it earlier with the mouse." = "Dá pra desbloquear antes com o mouse.";
+"Lock keyboard" = "Bloquear teclado";
+"The power button and Touch ID can't be locked." = "O botão de energia e o Touch ID não podem ser bloqueados.";
+"Remendo can lock the keyboard" = "O Remendo pode bloquear o teclado";
+"Remendo can't lock the keyboard" = "O Remendo não pode bloquear o teclado";

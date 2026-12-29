@@ -6,6 +6,7 @@ enum Settings {
 
     /// Também usadas pelo `@AppStorage` das telas de ajustes.
     enum Key {
+        static let glassTransparency = "general.glassTransparency"
         static let preferredBrowser = "linkRouter.preferredBrowserBundleID"
         static let routerEnabled = "linkRouter.enabled"
         static let windowMoverEnabled = "windowMover.enabled"
@@ -14,6 +15,13 @@ enum Settings {
         static let clipboardHistoryShortcut = "clipboardHistory.shortcut"
         static let keepAwakeBatteryLimit = "keepAwake.batteryLimit"
         static let keepAwakeLastEnding = "keepAwake.lastEnding"
+        static let keyboardCleaningLimit = "keyboardCleaning.limit"
+    }
+
+    /// De 0 (opaco) a 1. No meio, o vidro do macOS.
+    static var glassTransparency: Double {
+        get { defaults.object(forKey: Key.glassTransparency) as? Double ?? GlassTransparency.system }
+        set { defaults.set(newValue, forKey: Key.glassTransparency) }
     }
 
     /// O navegador "padrão" do ponto de vista do usuário.
@@ -71,6 +79,12 @@ enum Settings {
     static var keepAwakeBatteryLimit: Int {
         get { defaults.object(forKey: Key.keepAwakeBatteryLimit) as? Int ?? KeepAwakeRule.defaultBatteryLimit }
         set { defaults.set(newValue, forKey: Key.keepAwakeBatteryLimit) }
+    }
+
+    /// Em minutos. Depois disso o teclado volta sozinho.
+    static var keyboardCleaningLimit: Int {
+        get { defaults.object(forKey: Key.keyboardCleaningLimit) as? Int ?? KeyboardCleaningFix.defaultLimit }
+        set { defaults.set(newValue, forKey: Key.keyboardCleaningLimit) }
     }
 
     /// Só pra mostrar por que a última sessão acabou. Não recomeça nada.

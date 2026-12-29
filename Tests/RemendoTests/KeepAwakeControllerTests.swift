@@ -5,6 +5,7 @@ import Testing
 private final class FakeBlocker: SleepBlocking {
     var isBlocked = false
     var renewals = 0
+    var unblocks = 0
     var blockError: SleepBlockerError?
     var renewError: SleepBlockerError?
     var unblockError: SleepBlockerError?
@@ -21,6 +22,7 @@ private final class FakeBlocker: SleepBlocking {
     }
 
     func unblock() throws {
+        unblocks += 1
         if let unblockError { throw unblockError }
         isBlocked = false
     }
@@ -91,6 +93,25 @@ struct KeepAwakeControllerTests {
         #expect(throws: AwakeState.InvalidTransition.self) { try controller.start(.eightHours) }
         #expect(controller.state == active)
         #expect(blocker.isBlocked)
+    }
+
+    @Test("trocar a duração conta do momento da troca e nunca libera o sleep")
+    func replaces() throws {
+        let controller = makeController()
+        try controller.start(.oneHour)
+        mac.now += 1800
+        try controller.replace(with: .fourHours)
+        #expect(controller.state == .active(AwakeSession(endsAt: Date(timeIntervalSince1970: 1_016_200))))
+        #expect(blocker.isBlocked)
+        #expect(blocker.unblocks == 0)
+        #expect(mac.saved == nil)
+    }
+
+    @Test("sem sessão, trocar é erro e não bloqueia o sleep")
+    func rejectsReplaceWhenStopped() {
+        let controller = makeController()
+        #expect(throws: AwakeState.InvalidTransition.self) { try controller.replace(with: .oneHour) }
+        #expect(!blocker.isBlocked)
     }
 
     @Test("se o bloqueio cai, a sessão encerra em vez de fingir que continua")

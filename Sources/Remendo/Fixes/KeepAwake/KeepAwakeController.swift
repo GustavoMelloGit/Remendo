@@ -67,6 +67,11 @@ final class KeepAwakeController: ObservableObject {
         state = started
     }
 
+    /// Troca a duração a partir de agora, sem desbloquear o sleep. Lança se não houver sessão.
+    func replace(with duration: AwakeDuration) throws {
+        state = try state.after(.replace(AwakeSession(endsAt: duration.end(from: conditions().now))))
+    }
+
     /// Lança se não houver sessão, sem tocar no sleep.
     func end(_ reason: AwakeEndReason) throws {
         var ending = AwakeEnding(reason: reason, date: conditions().now)
