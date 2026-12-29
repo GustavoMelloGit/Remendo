@@ -133,6 +133,7 @@ struct PanelFooter: View {
         .buttonStyle(FooterButtonStyle())
         .padding(.horizontal, PanelLayout.margin)
         .frame(height: 26)
+        .padding(.bottom, 6)
     }
 }
 
