@@ -6,7 +6,7 @@ Available in English and Portuguese. It follows your Mac's language, and uses En
 
 ## Menu
 
-Click the bandage icon in the menu bar. Three rings show how much CPU, memory and disk is in use, green, then orange from 75% and red from 90%. Hover one to see the number.
+Click the bandage icon in the menu bar. Three rings show how much CPU, memory and disk is in use, green, then orange from 75% and red from 90%. Hover one to see the number, click it to open Activity Monitor on that tab.
 
 Below them, each fix has a switch, and **Keep awake** has a submenu. Click a fix's name to open its settings. **Settings** also has a General page, to open Remendo at login, check for updates and, on macOS 26, set how transparent the menu and floating windows are.
 
@@ -178,6 +178,7 @@ Sources/Remendo/
 │   ├── SettingsWindow.swift    settings window (sidebar with General and the fixes)
 │   ├── GeneralSettingsView.swift  General page
 │   ├── LaunchAtLogin.swift     opens Remendo at login
+│   ├── ActivityMonitor.swift   opens Activity Monitor on a tab
 │   ├── Panel/                  what the menu bar icon opens
 │   │   ├── PanelMenu.swift       the menu: meters, one row per fix, footer
 │   │   ├── PanelRows.swift       rows and footer

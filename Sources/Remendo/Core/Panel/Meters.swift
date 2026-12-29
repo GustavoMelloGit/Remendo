@@ -15,8 +15,8 @@ final class MetersModel: ObservableObject {
 
     func start() {
         stop()
-        // O que ficou da última vez que o painel abriu não vale mais.
-        processor = nil
+        // O último uso do processador fica na tela até sair o novo. Já a leitura antiga não serve
+        // de base, porque daria a média de todo o tempo com o painel fechado.
         ticks = nil
         read()
         let timer = Timer(fire: Date(timeIntervalSinceNow: Self.firstInterval), interval: Self.interval, repeats: true) {
@@ -45,14 +45,15 @@ final class MetersModel: ObservableObject {
 
 struct MetersView: View {
     @ObservedObject var model: MetersModel
+    let showActivity: (ActivityMonitor.Tab) -> Void
 
     var body: some View {
         HStack {
-            Meter(name: "CPU", symbol: "cpu", usage: model.processor)
+            Meter(name: "CPU", symbol: "cpu", usage: model.processor) { showActivity(.processor) }
             Spacer()
-            Meter(name: "MEM", symbol: "memorychip", usage: model.memory)
+            Meter(name: "MEM", symbol: "memorychip", usage: model.memory) { showActivity(.memory) }
             Spacer()
-            Meter(name: "DISK", symbol: "internaldrive", usage: model.disk)
+            Meter(name: "DISK", symbol: "internaldrive", usage: model.disk) { showActivity(.disk) }
         }
         .padding(.horizontal, PanelLayout.margin)
         .padding(.vertical, 10)
@@ -67,16 +68,27 @@ struct Meter: View {
     let symbol: String
     /// `nil` enquanto não há leitura.
     let usage: ResourceUsage?
+    let action: () -> Void
 
     @State private var isHovered = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        Button(action: action) { ring }
+            .buttonStyle(.plain)
+            .onHover { isHovered = $0 }
+            .accessibilityLabel(Text(name))
+            .accessibilityValue(usage.map { "\($0.percent)%" } ?? "")
+    }
+
+    private var ring: some View {
         ZStack {
             Circle().stroke(Color.primary.opacity(0.15), lineWidth: Self.lineWidth)
             Circle()
                 .trim(from: 0, to: usage?.fraction ?? 0)
                 .stroke(usage?.level.color ?? .clear, style: StrokeStyle(lineWidth: Self.lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.5), value: usage)
             VStack(spacing: 3) {
                 Group {
                     if isHovered, let usage {
@@ -92,10 +104,6 @@ struct Meter: View {
         .padding(Self.lineWidth / 2)
         .frame(width: 66, height: 66)
         .contentShape(Circle())
-        .onHover { isHovered = $0 }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(name))
-        .accessibilityValue(usage.map { "\($0.percent)%" } ?? "")
     }
 }
 

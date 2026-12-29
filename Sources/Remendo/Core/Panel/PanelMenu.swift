@@ -23,7 +23,9 @@ final class PanelMenu: NSMenu, NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         removeAllItems()
         addItem(glassItem())
-        addItem(viewItem(MetersView(model: meters)))
+        addItem(viewItem(MetersView(model: meters) { [weak self] tab in
+            self?.closeAndRun { Task { await ActivityMonitor.open(tab) } }
+        }))
         addItem(.separator())
         fixes.forEach { addItem(row(for: $0)) }
         addItem(.separator())
