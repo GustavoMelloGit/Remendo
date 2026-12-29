@@ -4,10 +4,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
     private let updater = Updater()
 
-    // Registre fixes novos aqui.
+    // Registre fixes novos aqui. A ordem é a do painel: os com chave primeiro, os com submenu no fim.
     private let linkRouter = LinkRouterFix()
-    private lazy var fixes: [Fix] = [linkRouter, WindowMoverFix(), ClipboardHistoryFix(), KeepAwakeFix(),
-                                    KeyboardCleaningFix()]
+    private lazy var fixes: [Fix] = [linkRouter, WindowMoverFix(), ClipboardHistoryFix(), KeyboardCleaningFix(),
+                                    KeepAwakeFix()]
     private lazy var settingsWindow = SettingsWindow(fixes: fixes) { [updater] in
         updater.checkForUpdates()
     }
