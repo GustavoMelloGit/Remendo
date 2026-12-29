@@ -72,7 +72,11 @@ final class LinkRouterFix: Fix {
         }
     }
 
-    // MARK: - Ajustes
+    // MARK: - Painel e ajustes
+
+    func panelControl() -> PanelControl {
+        .toggle(isOn: Settings.linkRouterEnabled) { Settings.linkRouterEnabled = $0 }
+    }
 
     func settingsView() -> AnyView {
         AnyView(LinkRouterSettingsView(fix: self))

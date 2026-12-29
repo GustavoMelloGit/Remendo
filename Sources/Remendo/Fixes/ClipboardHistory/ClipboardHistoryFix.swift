@@ -120,7 +120,14 @@ final class ClipboardHistoryFix: Fix {
         }
     }
 
-    // MARK: - Ajustes
+    // MARK: - Painel e ajustes
+
+    func panelControl() -> PanelControl {
+        .toggle(isOn: Settings.clipboardHistoryEnabled) { [weak self] isOn in
+            Settings.clipboardHistoryEnabled = isOn
+            self?.applyEnabled()
+        }
+    }
 
     func settingsView() -> AnyView {
         AnyView(ClipboardHistorySettingsView(fix: self))

@@ -35,7 +35,7 @@ final class KeepAwakeFix: Fix {
         perform { try controller.end(reason) }
     }
 
-    /// A tela pode estar desatualizada quando o clique chega, por exemplo se a sessão acabou com o menu aberto.
+    /// A tela pode estar desatualizada quando o clique chega, por exemplo se a sessão acabou com o painel aberto.
     private func perform(_ action: () throws -> Void) {
         do {
             try action()
@@ -45,30 +45,27 @@ final class KeepAwakeFix: Fix {
         }
     }
 
-    // MARK: - Menu
+    // MARK: - Painel
 
-    func menuItems() -> [NSMenuItem] {
+    func panelControl() -> PanelControl {
         guard case let .active(session) = controller.state else {
-            let durations = NSMenu()
-            for duration in AwakeDuration.allCases {
-                durations.addItem(ActionMenuItem(duration.text) { [weak self] in
-                    self?.startFromMenu(duration)
-                })
-            }
-            let start = NSMenuItem(title: String(localized: "Start session"), action: nil, keyEquivalent: "")
-            start.submenu = durations
-            return [start]
+            return .submenu(status: nil, items: durationItems { [weak self] in self?.startFromPanel($0) })
         }
-        let status = NSMenuItem(title: session.text, action: nil, keyEquivalent: "")
-        status.isEnabled = false
         let end = ActionMenuItem(String(localized: "End session")) { [weak self] in
             self?.endSession()
         }
-        return [status, end]
+        let durations = durationItems { [weak self] in self?.replaceSession(with: $0) }
+        return .submenu(status: session.shortText, items: durations + [.separator(), end])
+    }
+
+    private func durationItems(_ choose: @escaping (AwakeDuration) -> Void) -> [NSMenuItem] {
+        AwakeDuration.allCases.map { duration in
+            ActionMenuItem(duration.text) { choose(duration) }
+        }
     }
 
     /// Sem a página de ajustes à vista, a recusa precisa aparecer em algum lugar.
-    private func startFromMenu(_ duration: AwakeDuration) {
+    private func startFromPanel(_ duration: AwakeDuration) {
         startSession(duration)
         guard case let .refused(refusal) = controller.state else { return }
         let alert = NSAlert()
@@ -83,6 +80,10 @@ final class KeepAwakeFix: Fix {
 
     func startSession(_ duration: AwakeDuration) {
         perform { try controller.start(duration) }
+    }
+
+    private func replaceSession(with duration: AwakeDuration) {
+        perform { try controller.replace(with: duration) }
     }
 
     func endSession() {
@@ -111,6 +112,12 @@ extension AwakeSession {
     var text: String {
         guard let endsAt else { return String(localized: "Active until you turn it off") }
         return String(localized: "Active until \(endsAt.formatted(date: .omitted, time: .shortened))")
+    }
+
+    /// Pra linha do painel, ao lado do nome do fix.
+    var shortText: String {
+        guard let endsAt else { return String(localized: "on") }
+        return String(localized: "until \(endsAt.formatted(date: .omitted, time: .shortened))")
     }
 }
 

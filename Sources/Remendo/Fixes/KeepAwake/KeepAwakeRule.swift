@@ -58,6 +58,8 @@ enum AwakeState: Equatable {
 
     enum Event: Equatable {
         case start(AwakeSession)
+        /// Outra duração pra sessão em andamento.
+        case replace(AwakeSession)
         case refuse(AwakeRefusal)
         case end(AwakeEnding)
     }
@@ -72,11 +74,15 @@ enum AwakeState: Equatable {
         switch (self, event) {
         case let (.idle, .start(session)), let (.ended, .start(session)), let (.refused, .start(session)):
             return .active(session)
+        case let (.active, .replace(session)):
+            return .active(session)
         case let (.idle, .refuse(refusal)), let (.ended, .refuse(refusal)), let (.refused, .refuse(refusal)):
             return .refused(refusal)
         case let (.active, .end(ending)):
             return .ended(ending)
-        case (.active, .start), (.active, .refuse), (.idle, .end), (.ended, .end), (.refused, .end):
+        case (.active, .start), (.active, .refuse),
+             (.idle, .replace), (.ended, .replace), (.refused, .replace),
+             (.idle, .end), (.ended, .end), (.refused, .end):
             throw InvalidTransition(state: self, event: event)
         }
     }

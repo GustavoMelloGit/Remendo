@@ -5,7 +5,7 @@ import SwiftUI
 /// Pra adicionar um fix novo: crie uma classe que conforma com `Fix`
 /// e registre ela em `AppDelegate.fixes`.
 protocol Fix: AnyObject {
-    /// Nome que aparece no menu e na barra lateral da janela de ajustes.
+    /// Nome que aparece no painel e na barra lateral da janela de ajustes.
     var title: String { get }
 
     /// SF Symbol do fix.
@@ -20,8 +20,8 @@ protocol Fix: AnyObject {
     /// Chamado uma vez quando o app termina de iniciar.
     func start()
 
-    /// Itens que controlam o fix direto no menu, logo abaixo do item dele. Lidos toda vez que o menu abre.
-    func menuItems() -> [NSMenuItem]
+    /// Como a linha do fix no painel o controla. Lido toda vez que o painel abre.
+    func panelControl() -> PanelControl
 
     /// Chamado quando o app vai sair.
     func stop()
@@ -29,8 +29,15 @@ protocol Fix: AnyObject {
 
 extension Fix {
     func start() {}
-    func menuItems() -> [NSMenuItem] { [] }
     func stop() {}
+}
+
+/// O controle de um fix na linha dele no painel.
+enum PanelControl {
+    /// `closesPanel` fecha o painel antes de chamar `set`.
+    case toggle(isOn: Bool, closesPanel: Bool = false, set: (Bool) -> Void)
+    /// `status` aparece ao lado do nome.
+    case submenu(status: String?, items: [NSMenuItem])
 }
 
 /// NSMenuItem que executa uma closure. Evita espalhar @objc selectors pelo código.

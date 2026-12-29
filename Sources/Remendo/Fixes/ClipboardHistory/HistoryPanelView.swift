@@ -240,29 +240,6 @@ private extension ClipAction {
     }
 }
 
-// MARK: - Vidro
-
-private extension View {
-    /// Vidro do sistema: Liquid Glass no macOS 26, desfoque nos anteriores.
-    @ViewBuilder func glass(cornerRadius: CGFloat) -> some View {
-        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-        #if compiler(>=6.2)
-        if #available(macOS 26, *) {
-            glassEffect(.regular, in: shape)
-        } else {
-            blurred(shape, cornerRadius: cornerRadius)
-        }
-        #else
-        blurred(shape, cornerRadius: cornerRadius)
-        #endif
-    }
-
-    private func blurred(_ shape: RoundedRectangle, cornerRadius: CGFloat) -> some View {
-        background(Blur(cornerRadius: cornerRadius))
-            .overlay { shape.strokeBorder(.primary.opacity(0.12)) }
-    }
-}
-
 /// Realce do que está selecionado, por cima do vidro.
 private struct Highlight: View {
     let cornerRadius: CGFloat
@@ -280,34 +257,5 @@ private struct PressStyle: ButtonStyle {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .animation(HistoryPanelModel.animation, value: configuration.isPressed)
-    }
-}
-
-/// Desfoca o que está atrás do painel. Os materiais do SwiftUI só desfocam o que está na própria janela.
-private struct Blur: NSViewRepresentable {
-    let cornerRadius: CGFloat
-
-    func makeNSView(context: Context) -> NSVisualEffectView {
-        let view = NSVisualEffectView()
-        view.material = .hudWindow
-        view.blendingMode = .behindWindow
-        // O Remendo nunca é o app ativo com o painel aberto; sem isto o vidro fica apagado.
-        view.state = .active
-        view.maskImage = Self.mask(cornerRadius)
-        return view
-    }
-
-    func updateNSView(_ view: NSVisualEffectView, context: Context) {}
-
-    /// Só o miolo estica, então os cantos valem pra qualquer tamanho.
-    private static func mask(_ radius: CGFloat) -> NSImage {
-        let side = radius * 2 + 1
-        let image = NSImage(size: NSSize(width: side, height: side), flipped: false) { rect in
-            NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius).fill()
-            return true
-        }
-        image.capInsets = NSEdgeInsets(top: radius, left: radius, bottom: radius, right: radius)
-        image.resizingMode = .stretch
-        return image
     }
 }
