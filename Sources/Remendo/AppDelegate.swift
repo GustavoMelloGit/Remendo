@@ -7,7 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     // Registre fixes novos aqui.
     private let linkRouter = LinkRouterFix()
-    private lazy var fixes: [Fix] = [linkRouter, WindowMoverFix(), ClipboardHistoryFix()]
+    private lazy var fixes: [Fix] = [linkRouter, WindowMoverFix(), ClipboardHistoryFix(), KeepAwakeFix()]
     private lazy var settingsWindow = SettingsWindow(fixes: fixes)
 
     func applicationWillFinishLaunching(_ notification: Notification) {
@@ -26,6 +26,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         statusItem = item
 
         NSApp.mainMenu = Self.makeMainMenu()
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        fixes.forEach { $0.stop() }
     }
 
     /// Abrir o Remendo de novo (Finder, Spotlight) mostra a janela de ajustes.
@@ -51,6 +55,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
             item.image = NSImage(systemSymbolName: fix.symbol, accessibilityDescription: nil)
             menu.addItem(item)
+            for control in fix.menuItems() {
+                control.indentationLevel = 1
+                menu.addItem(control)
+            }
         }
         menu.addItem(.separator())
 

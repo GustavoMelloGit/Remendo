@@ -80,3 +80,35 @@
 "Show history" = "Mostrar histórico";
 "Shortcut" = "Atalho";
 "Restore default" = "Restaurar padrão";
+
+/* Fixes/KeepAwake/KeepAwakeFix.swift */
+"Keep awake" = "Manter acordado";
+"Your Mac keeps running with the lid closed, even on battery and without an external display." = "O Mac continua funcionando com a tampa fechada, mesmo na bateria e sem monitor externo.";
+"Start session" = "Iniciar sessão";
+"End session" = "Encerrar sessão";
+"The session didn't start" = "A sessão não começou";
+"1 hour" = "1 hora";
+"4 hours" = "4 horas";
+"8 hours" = "8 horas";
+"Until I turn it off" = "Até eu desligar";
+"Active until you turn it off" = "Ativa até você desligar";
+"Active until %@" = "Ativa até %@";
+"macOS refused to stay awake (error %@)." = "O macOS se recusou a ficar acordado (erro %@).";
+"The battery is at %lld%%, within the limit you set." = "A bateria está em %lld%%, dentro do limite que você definiu.";
+"Your Mac is too hot." = "O Mac está quente demais.";
+"You ended it" = "Você encerrou";
+"Time was up" = "O tempo acabou";
+"The battery reached %lld%%" = "A bateria chegou a %lld%%";
+"Your Mac got too hot" = "O Mac esquentou demais";
+"You or another app put the Mac to sleep" = "Você ou outro app pôs o Mac pra dormir";
+"macOS stopped keeping it awake (error %@)" = "O macOS parou de manter o Mac acordado (erro %@)";
+"Remendo quit" = "O Remendo foi fechado";
+"Remendo closed unexpectedly" = "O Remendo fechou inesperadamente";
+
+/* Fixes/KeepAwake/KeepAwakeSettingsView.swift */
+"Duration" = "Duração";
+"Last session" = "Última sessão";
+"The display can turn off and your Mac can lock as usual. Don't leave it running in a backpack or anywhere without ventilation: it can overheat." = "A tela pode apagar e o Mac pode bloquear normalmente. Não deixe a sessão ativa na mochila ou em lugar sem ventilação: ele pode superaquecer.";
+"End when the battery reaches" = "Encerrar quando a bateria chegar a";
+"Only counts while the charger is unplugged." = "Só vale com o carregador desconectado.";
+"Your Mac may still stay awake with the lid closed. Restart it to go back to normal." = "O Mac ainda pode ficar acordado com a tampa fechada. Reinicie pra voltar ao normal.";

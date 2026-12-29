@@ -50,6 +50,27 @@ The history lives only in memory: quitting Remendo erases it. Above 200 MB, the 
 
 Pasting needs the Accessibility permission. Without it, your choice is copied and you paste it with ⌘V.
 
+### 4. Keep awake
+
+Your Mac keeps running with the lid closed, even on battery and without an external display. Use it to reach an app on your Mac from your phone, for example.
+
+Start a session for 1, 4 or 8 hours, or until you turn it off, from the menu or in menu → **Keep awake…**.
+The display can still turn off and the Mac can still lock.
+
+> [!WARNING]
+> Don't leave a session running in a backpack or anywhere without ventilation. The Mac keeps producing heat and can overheat.
+
+A session ends by itself, and the settings page shows why, when:
+
+- the time is up;
+- the battery reaches the limit (20% by default) with the charger unplugged;
+- macOS reports a critical temperature;
+- you or another app put the Mac to sleep.
+
+Normal sleep comes back when the session ends or when you quit Remendo. If Remendo crashes or is force quit, lid sleep stays off until you open it again or restart the Mac. Sessions never restart on their own.
+
+macOS has a single switch for lid sleep, shared by every app and impossible to read. Another app that uses it, like AlDente, can put the Mac to sleep during a session, and ending a session also turns off what that app had set.
+
 ## Install
 
 **You need:** a Mac with Apple Silicon and macOS 13 or later.
@@ -119,7 +140,8 @@ macOS ties the Accessibility permission to this certificate, so it survives buil
    `settingsView()` returns the sections (`Section`) of the fix's page in the settings window.
 3. Register it in `AppDelegate.fixes`. It gets a menu item and a page in the sidebar.
 4. Decision logic goes in a `<Name>Rule.swift` without AppKit, with tests in `Tests/RemendoTests/`.
-5. Write the interface text in English and add the Portuguese translation to `Support/pt.lproj/Localizable.strings`.
+5. To control the fix from the menu, return items in `menuItems()`. To undo something when the app quits, use `stop()`.
+6. Write the interface text in English and add the Portuguese translation to `Support/pt.lproj/Localizable.strings`.
    SwiftUI literals are translated automatically; anywhere else, use `String(localized:)`. Without a translation, the English text shows up.
 
 ## Tests
@@ -145,6 +167,8 @@ Sources/Remendo/
 │   ├── ShortcutRecorder.swift  button that records a shortcut
 │   ├── HotKeys.swift           global shortcuts (Carbon)
 │   ├── Clipboard.swift         watches, writes and pastes the clipboard
+│   ├── SleepBlocker.swift      blocks sleep, including with the lid closed
+│   ├── PowerSource.swift       charger or battery, and its charge
 │   ├── Accessibility.swift     Accessibility permission
 │   ├── AXWindow.swift          reads and moves windows of other apps
 │   └── Updater.swift           auto update (Sparkle)
@@ -159,14 +183,19 @@ Sources/Remendo/
     │   ├── ScreenRule.swift              neighboring display and where the window lands on it
     │   ├── WindowMoverSettingsView.swift settings page
     │   └── WindowMoverFix.swift          ties it all together
-    └── ClipboardHistory/
-        ├── Clip.swift                         a copied text or image
-        ├── ClipboardHistoryRule.swift         what is kept and what the search finds
-        ├── HistoryBrowser.swift               selection, search and keys of the panel
-        ├── HistoryPanel.swift                 floating window
-        ├── HistoryPanelView.swift             what the panel shows
-        ├── ClipboardHistorySettingsView.swift settings page
-        └── ClipboardHistoryFix.swift          ties it all together
+    ├── ClipboardHistory/
+    │   ├── Clip.swift                         a copied text or image
+    │   ├── ClipboardHistoryRule.swift         what is kept and what the search finds
+    │   ├── HistoryBrowser.swift               selection, search and keys of the panel
+    │   ├── HistoryPanel.swift                 floating window
+    │   ├── HistoryPanelView.swift             what the panel shows
+    │   ├── ClipboardHistorySettingsView.swift settings page
+    │   └── ClipboardHistoryFix.swift          ties it all together
+    └── KeepAwake/
+        ├── KeepAwakeRule.swift         session states and when it ends
+        ├── KeepAwakeController.swift   runs the session
+        ├── KeepAwakeSettingsView.swift settings page
+        └── KeepAwakeFix.swift          ties it all together
 Tests/RemendoTests/           rule tests (Swift Testing)
 Support/Info.plist            registers http/https
 Support/pt.lproj/             Portuguese translation (English is in the code)
