@@ -8,8 +8,8 @@ import Testing
     private let fixes = [FakeFix(id: "a"), FakeFix(id: "b")]
 
     /// Linhas entre separadores, sem o item do vidro nem os atalhos escondidos.
-    private func groups(hiding hidden: Set<PanelItem>) -> [Int] {
-        let menu = PanelMenu(fixes: fixes, hiddenItems: { hidden }, showSettings: { _ in })
+    private func groups(order: [PanelItem] = [], hiding hidden: Set<PanelItem> = []) -> [Int] {
+        let menu = PanelMenu(fixes: fixes, arrangement: { PanelArrangement(order: order, hidden: hidden) }, showSettings: { _ in })
         menu.menuNeedsUpdate(menu)
         return menu.items.dropFirst()
             .filter { !$0.isHidden }
@@ -33,6 +33,13 @@ import Testing
         #expect(groups(hiding: [.meters]) == [2, 1])
         #expect(groups(hiding: allFixes) == [1, 1])
         #expect(groups(hiding: allFixes.union([.meters])) == [1])
+    }
+
+    @Test("medidores ficam entre separadores em qualquer posição")
+    func metersKeepSeparatorsAnywhere() {
+        let a = PanelItem(id: "a"), b = PanelItem(id: "b")
+        #expect(groups(order: [a, .meters, b]) == [1, 1, 1, 1])
+        #expect(groups(order: [a, b, .meters]) == [2, 1, 1])
     }
 }
 

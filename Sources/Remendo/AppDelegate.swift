@@ -4,7 +4,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
     private let updater = Updater()
 
-    // Registre fixes novos aqui. A ordem é a do painel: os com chave primeiro, os com submenu no fim.
+    // Registre fixes novos aqui. A ordem é a inicial do painel, que o usuário pode mudar: os com chave primeiro, os com submenu no fim.
     private let linkRouter = LinkRouterFix()
     private lazy var fixes: [Fix] = [linkRouter, WindowMoverFix(), ClipboardHistoryFix(), KeyboardCleaningFix(),
                                     KeepAwakeFix()]
@@ -22,7 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         item.button?.image = MenuBarIcon.make()
 
-        item.menu = PanelMenu(fixes: fixes, hiddenItems: { Settings.hiddenPanelItems }) { [weak self] fix in
+        item.menu = PanelMenu(fixes: fixes, arrangement: { Settings.panelArrangement }) { [weak self] fix in
             self?.settingsWindow.show(fix)
         }
         statusItem = item

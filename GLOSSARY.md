@@ -9,7 +9,7 @@ Um conserto independente para um incômodo do macOS, com página própria nos aj
 _Avoid_: Feature, módulo, plugin
 
 **Painel**:
-O que abre ao clicar no ícone do Remendo na barra de menu: medidores, uma linha por fix e o rodapé. Os medidores e cada linha podem ser escondidos nos ajustes; o rodapé, não.
+O que abre ao clicar no ícone do Remendo na barra de menu: medidores, uma linha por fix e o rodapé. Os medidores e cada linha podem ser escondidos ou reordenados nos ajustes; o rodapé, não.
 _Avoid_: Popover, dropdown
 
 **Medidor**:

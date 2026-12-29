@@ -7,7 +7,6 @@ struct GeneralSettingsView: View {
     let checkForUpdates: () -> Void
 
     @AppStorage(Settings.Key.glassTransparency) private var transparency = GlassTransparency.system
-    @State private var hiddenPanelItems = Settings.hiddenPanelItems
     @State private var launchesAtLogin = LaunchAtLogin.isEnabled
 
     var body: some View {
@@ -19,12 +18,9 @@ struct GeneralSettingsView: View {
             }
         }
         Section {
-            Toggle("CPU, memory and disk", isOn: isShown(.meters))
-            ForEach(fixes, id: \.id) { fix in
-                Toggle(fix.title, isOn: isShown(.fix(fix)))
-            }
+            PanelArrangementList(fixes: fixes)
         } header: {
-            Caption("Show in the menu", detail: "Hiding a fix doesn't turn it off.")
+            Caption("Show in the menu", detail: "Drag to reorder. Hiding a fix doesn't turn it off.")
         }
         Section {
             Toggle("Open at login", isOn: Binding {
@@ -47,20 +43,100 @@ struct GeneralSettingsView: View {
         }
     }
 
+    private func refresh() {
+        launchesAtLogin = LaunchAtLogin.isEnabled
+    }
+}
+
+/// Lista dos itens do painel. Arrastar muda a ordem e a chave esconde.
+private struct PanelArrangementList: View {
+    private static let rowHeight: CGFloat = 32
+
+    let fixes: [Fix]
+
+    @State private var arrangement = Settings.panelArrangement
+
+    private var items: [PanelItem] {
+        arrangement.sorted([.meters] + fixes.map(PanelItem.fix))
+    }
+
+    var body: some View {
+        // O `Form` não deixa arrastar linhas; só a `List`.
+        List {
+            ForEach(items, id: \.self) { item in
+                HStack {
+                    DragHandle()
+                    title(of: item)
+                    Spacer()
+                    Toggle(isOn: isShown(item)) { title(of: item) }
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                        .controlSize(.mini)
+                }
+                .frame(height: Self.rowHeight)
+                .listRowInsets(EdgeInsets())
+                .listRowSeparator(.hidden)
+                .accessibilityElement(children: .combine)
+                .accessibilityAction(named: Text("Move up")) { move(item, by: -1) }
+                .accessibilityAction(named: Text("Move down")) { move(item, by: 1) }
+            }
+            .onMove { source, destination in
+                var order = items
+                order.move(fromOffsets: source, toOffset: destination)
+                save(order: order)
+            }
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .scrollDisabled(true)
+        .environment(\.defaultMinListRowHeight, Self.rowHeight)
+        .frame(height: Self.rowHeight * CGFloat(items.count))
+    }
+
+    private func title(of item: PanelItem) -> Text {
+        fixes.first { .fix($0) == item }.map { Text($0.title) } ?? Text("CPU, memory and disk")
+    }
+
     private func isShown(_ item: PanelItem) -> Binding<Bool> {
         Binding {
-            !hiddenPanelItems.contains(item)
+            !arrangement.hidden.contains(item)
         } set: { isShown in
             if isShown {
-                hiddenPanelItems.remove(item)
+                arrangement.hidden.remove(item)
             } else {
-                hiddenPanelItems.insert(item)
+                arrangement.hidden.insert(item)
             }
-            Settings.hiddenPanelItems = hiddenPanelItems
+            Settings.panelArrangement = arrangement
         }
     }
 
-    private func refresh() {
-        launchesAtLogin = LaunchAtLogin.isEnabled
+    private func move(_ item: PanelItem, by offset: Int) {
+        var order = items
+        guard let index = order.firstIndex(of: item), order.indices.contains(index + offset) else { return }
+        order.swapAt(index, index + offset)
+        save(order: order)
+    }
+
+    private func save(order: [PanelItem]) {
+        arrangement.order = order
+        Settings.panelArrangement = arrangement
+    }
+}
+
+/// Os seis pontinhos que indicam que dá pra arrastar. Os SF Symbols não têm esse ícone na vertical.
+private struct DragHandle: View {
+    var body: some View {
+        HStack(spacing: 3) {
+            ForEach(0..<2, id: \.self) { _ in
+                VStack(spacing: 3) {
+                    ForEach(0..<3, id: \.self) { _ in
+                        Circle().frame(width: 3, height: 3)
+                    }
+                }
+            }
+        }
+        .foregroundStyle(.tertiary)
+        .padding(.trailing, 4)
+        .accessibilityHidden(true)
     }
 }

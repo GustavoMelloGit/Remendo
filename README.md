@@ -8,7 +8,7 @@ Available in English and Portuguese. It follows your Mac's language, and uses En
 
 Click the bandage icon in the menu bar. Three rings show how much CPU, memory and disk is in use, green, then orange from 75% and red from 90%. Hover one to see the number, click it to open Activity Monitor on that tab.
 
-Below them, each fix has a switch, and **Keep awake** has a submenu. Click a fix's name to open its settings. **Settings** also has a General page, to choose what shows up in the menu, open Remendo at login, check for updates and, on macOS 26, set how transparent the menu and floating windows are.
+Below them, each fix has a switch, and **Keep awake** has a submenu. Click a fix's name to open its settings. **Settings** also has a General page, to choose what shows up in the menu and in which order, open Remendo at login, check for updates and, on macOS 26, set how transparent the menu and floating windows are.
 
 ## Fixes
 
@@ -182,6 +182,7 @@ Sources/Remendo/
 │   ├── ActivityMonitor.swift   opens Activity Monitor on a tab
 │   ├── Panel/                  what the menu bar icon opens
 │   │   ├── PanelMenu.swift       the menu: meters, one row per fix, footer
+│   │   ├── PanelArrangement.swift  order and hidden items
 │   │   ├── PanelRows.swift       rows and footer
 │   │   └── Meters.swift          CPU, memory and disk rings
 │   ├── Glass.swift             glass background and its transparency

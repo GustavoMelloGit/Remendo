@@ -4,7 +4,9 @@
 "Transparency" = "Transparência";
 "For the menu and floating windows. The middle is the macOS default." = "Vale pro menu e pras janelas flutuantes. No meio fica o padrão do macOS.";
 "Show in the menu" = "Mostrar no menu";
-"Hiding a fix doesn't turn it off." = "Esconder um item não desliga o que ele faz.";
+"Drag to reorder. Hiding a fix doesn't turn it off." = "Arraste pra reordenar. Esconder um item não desliga o que ele faz.";
+"Move up" = "Mover pra cima";
+"Move down" = "Mover pra baixo";
 "CPU, memory and disk" = "CPU, memória e disco";
 "Open at login" = "Abrir ao iniciar sessão";
 "Check for updates…" = "Procurar atualizações…";
