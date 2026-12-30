@@ -1,6 +1,6 @@
 # Remendo
 
-App de barra de menus do macOS em Swift. O [README](README.md) explica a estrutura, como criar um fix e como a release funciona. O [GLOSSARY](GLOSSARY.md) define os termos do projeto: use esses nomes no código e nos textos.
+App de barra de menus do macOS em Swift. O [README](README.md) é pra quem usa o app. O [CONTRIBUTING](CONTRIBUTING.md) explica a estrutura, como criar um fix e como a release funciona. O [GLOSSARY](GLOSSARY.md) define os termos do projeto: use esses nomes no código e nos textos.
 
 ## Fluxo de trabalho
 
