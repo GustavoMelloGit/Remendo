@@ -173,6 +173,15 @@ scripts/test.sh
 
 `scripts/release.sh` runs them before each release.
 
+## Resource limits
+
+```bash
+./build.sh && scripts/check-footprint.sh
+```
+
+Measures CPU, wakeups, memory and app size with Remendo idle and the menu closed, and fails if any of them is over the limits at the top of the script.
+It takes about 40 seconds and runs on separate copies, so the installed app keeps running. A release over the limit isn't published.
+
 ## Structure
 
 ```

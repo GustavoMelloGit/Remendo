@@ -16,6 +16,8 @@ REPO="${GITHUB_REPOSITORY:-GustavoMelloGit/Remendo}"
 NOTES=$(echo "${2:-}" | base64 --decode | sed '1{/^#/d;}')
 
 VERSION="$VERSION" ./build.sh
+# Nada foi publicado ainda: se passar do limite, a release para aqui.
+scripts/check-footprint.sh
 ditto -c -k --keepParent build/Remendo.app "$ZIP"
 scripts/package-installer.sh
 
