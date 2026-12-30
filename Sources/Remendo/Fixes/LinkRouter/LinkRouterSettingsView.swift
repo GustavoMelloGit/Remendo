@@ -9,10 +9,18 @@ struct LinkRouterSettingsView: View {
     @AppStorage(Settings.Key.preferredBrowser) private var preferredBrowser: String?
 
     @State private var browsers: [Browser] = []
-    @State private var isReceivingLinks = false
+    @State private var isReceivingLinks = BrowserCatalog.isRemendoSystemDefault()
 
     var body: some View {
         Group {
+            if !isReceivingLinks {
+                PermissionNotice(title: "Remendo isn't receiving links",
+                                 detail: "Without this, links go straight to the system browser.",
+                                 button: "Receive links…") {
+                    fix.becomeSystemDefault { refresh() }
+                }
+            }
+
             Section {
                 Toggle(isOn: $routerEnabled) {
                     Caption("Open in the browser that's already open",
@@ -34,25 +42,6 @@ struct LinkRouterSettingsView: View {
                     } label: {
                         Caption("Default browser",
                                 detail: "To the system, Remendo becomes the browser. Yours is stored here.")
-                    }
-                }
-            }
-
-            Section("System browser") {
-                if isReceivingLinks {
-                    Label {
-                        Text("Remendo is receiving links")
-                    } icon: {
-                        Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-                    }
-                } else {
-                    LabeledContent {
-                        Button("Receive links…") {
-                            fix.becomeSystemDefault { refresh() }
-                        }
-                    } label: {
-                        Caption("Remendo isn't receiving links",
-                                detail: "Without this, links go straight to the system browser.")
                     }
                 }
             }

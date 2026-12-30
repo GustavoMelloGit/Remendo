@@ -199,6 +199,7 @@ Sources/Remendo/
 │   ├── KeyboardBlocker.swift   swallows every key
 │   ├── Settings.swift          preferences (UserDefaults)
 │   ├── Caption.swift           title + explanation, used in the settings pages
+│   ├── PermissionNotice.swift  warning shown while a macOS permission is missing
 │   ├── Shortcut.swift          keyboard shortcut (key + modifiers)
 │   ├── ShortcutRecorder.swift  button that records a shortcut
 │   ├── HotKeys.swift           global shortcuts (Carbon)

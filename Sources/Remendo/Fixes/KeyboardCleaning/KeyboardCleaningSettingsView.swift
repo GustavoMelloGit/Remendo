@@ -10,6 +10,14 @@ struct KeyboardCleaningSettingsView: View {
 
     var body: some View {
         Group {
+            if !isTrusted {
+                PermissionNotice(title: "Remendo can't lock the keyboard",
+                                 detail: "Turn it on in System Settings → Accessibility. If it's already on there, remove it (−) and allow it again.",
+                                 button: "Allow…") {
+                    Accessibility.requestAccess()
+                }
+            }
+
             Section {
                 Picker(selection: $limit) {
                     ForEach(KeyboardCleaningFix.limits, id: \.self) { minutes in
@@ -25,25 +33,6 @@ struct KeyboardCleaningSettingsView: View {
             } footer: {
                 Text("The power button and Touch ID can't be locked.")
                     .foregroundStyle(.secondary)
-            }
-
-            Section("Accessibility") {
-                if isTrusted {
-                    Label {
-                        Text("Remendo can lock the keyboard")
-                    } icon: {
-                        Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-                    }
-                } else {
-                    LabeledContent {
-                        Button("Allow…") {
-                            Accessibility.requestAccess()
-                        }
-                    } label: {
-                        Caption("Remendo can't lock the keyboard",
-                                detail: "If it already shows as on there, remove it (−) and allow it again.")
-                    }
-                }
             }
         }
         .onAppear(perform: refresh)
