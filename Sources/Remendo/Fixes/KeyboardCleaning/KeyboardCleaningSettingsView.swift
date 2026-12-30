@@ -11,8 +11,9 @@ struct KeyboardCleaningSettingsView: View {
     var body: some View {
         Group {
             if !isTrusted {
-                PermissionNotice(title: "Turn on Accessibility to lock the keyboard",
-                                 detail: "It's in System Settings. If it's already on there, remove Remendo from the list (−) and turn it on again.") {
+                PermissionNotice(title: "Keyboard cleaning isn't enabled",
+                                 detail: "Allow Remendo to use Accessibility to enable it.",
+                                 button: "Enable") {
                     Accessibility.requestAccess()
                 }
             }

@@ -107,7 +107,7 @@ The power button and Touch ID keep working. It needs the Accessibility permissio
 
 1. Click the bandage icon → **Link router**.
 2. Check that **Default browser** shows the browser you normally use.
-3. Click **Turn on…** and confirm both macOS dialogs.
+3. Click **Set** and confirm both macOS dialogs.
 
 To undo: System Settings → Desktop & Dock → Default web browser.
 

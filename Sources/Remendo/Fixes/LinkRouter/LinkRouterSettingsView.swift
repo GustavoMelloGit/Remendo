@@ -14,8 +14,9 @@ struct LinkRouterSettingsView: View {
     var body: some View {
         Group {
             if !isReceivingLinks {
-                PermissionNotice(title: "Turn on Remendo as the system browser to route your links",
-                                 detail: "Until then, every link opens in the current system browser.") {
+                PermissionNotice(title: "Link router isn't enabled",
+                                 detail: "Set Remendo as the system browser to enable it.",
+                                 button: "Set") {
                     fix.becomeSystemDefault { refresh() }
                 }
             }
