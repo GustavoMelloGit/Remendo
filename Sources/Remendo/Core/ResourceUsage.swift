@@ -66,8 +66,9 @@ extension ResourceUsage {
         )
     }
 
+    /// O uso da GPU no instante da leitura, pra quando não há `GraphicsCounter`: entre um quadro e outro dá 0%.
     /// Com mais de uma GPU, vale a mais ocupada. `nil` se o driver não informa o uso.
-    static func graphics() -> ResourceUsage? {
+    static func instantGraphics() -> ResourceUsage? {
         var iterator: io_iterator_t = 0
         guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching("IOAccelerator"), &iterator) == KERN_SUCCESS
         else { return nil }
