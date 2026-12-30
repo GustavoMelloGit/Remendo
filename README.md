@@ -44,6 +44,7 @@ The permission is tied to the signing certificate (see [Signing](#signing)).
 | ↑ ↓ | choose a copy |
 | O | paste |
 | P | paste as plain text (texts only) |
+| F | pin or unpin |
 | ⌫ | remove from history |
 | Tab, then ↩ | choose one of these actions and run it |
 | 1–9 | paste one of the first nine right away |
@@ -52,7 +53,9 @@ The permission is tied to the signing certificate (see [Signing](#signing)).
 
 Change the shortcut or turn it off in menu → **Clipboard history**.
 
-The history lives only in memory: quitting Remendo erases it. Above 200 MB, the oldest copies go first. Files and passwords marked as private (as password managers do) are skipped.
+Pinned copies stay at the top, keep their number and are never pushed out. They are saved to disk, unencrypted, in `~/Library/Application Support/Remendo`.
+
+Everything else lives only in memory: quitting Remendo erases it. Above 200 MB, the oldest copies go first. Files and passwords marked as private (as password managers do) are skipped.
 
 Pasting needs the Accessibility permission. Without it, your choice is copied and you paste it with ⌘V.
 
@@ -193,6 +196,7 @@ Sources/Remendo/
 │   ├── Shortcut.swift          keyboard shortcut (key + modifiers)
 │   ├── ShortcutRecorder.swift  button that records a shortcut
 │   ├── HotKeys.swift           global shortcuts (Carbon)
+│   ├── FileStore.swift         files saved to disk
 │   ├── Clipboard.swift         watches, writes and pastes the clipboard
 │   ├── SleepBlocker.swift      blocks sleep, including with the lid closed
 │   ├── PowerSource.swift       charger or battery, and its charge
@@ -213,6 +217,7 @@ Sources/Remendo/
     ├── ClipboardHistory/
     │   ├── Clip.swift                         a copied text or image
     │   ├── ClipboardHistoryRule.swift         what is kept and what the search finds
+    │   ├── PinnedClips.swift                  pinned copies, saved to disk
     │   ├── HistoryBrowser.swift               selection, search and keys of the panel
     │   ├── HistoryPanel.swift                 floating window
     │   ├── HistoryPanelView.swift             what the panel shows

@@ -1,47 +1,96 @@
 import Foundation
 
 /// De onde veio a cópia.
-struct ClipSource {
+struct ClipSource: Codable {
     let appName: String
     let appURL: URL?
     /// Só com a permissão de Acessibilidade.
     let windowTitle: String?
 }
 
-struct HistoryEntry: Identifiable {
+struct HistoryEntry: Identifiable, Codable {
     let id = UUID()
     let clip: Clip
     let source: ClipSource?
     let date: Date
+    /// Só o `ClipboardHistory` muda, em `pin` e `unpin`.
+    fileprivate(set) var isPinned = false
+
+    init(clip: Clip, source: ClipSource?, date: Date) {
+        self.clip = clip
+        self.source = source
+        self.date = date
+    }
+
+    private enum CodingKeys: CodingKey {
+        case clip, source, date
+    }
 }
 
-/// As últimas cópias, da mais nova pra mais antiga.
+enum PinError: Error {
+    case notFound, alreadyPinned, notPinned
+}
+
+/// As cópias fixadas em cima e, depois, as recentes da mais nova pra mais antiga.
+/// Os limites valem só pras recentes: a fixada fica até o usuário desafixar ou remover.
 struct ClipboardHistory {
     static let limit = 20
     /// Vinte imagens grandes não podem tomar a memória do Mac.
     static let maxBytes = 200_000_000
 
-    private(set) var entries: [HistoryEntry] = []
+    private(set) var pinned: [HistoryEntry]
+    private(set) var recent: [HistoryEntry] = []
 
-    /// Cópia repetida volta pro topo em vez de aparecer duas vezes.
-    /// Passando de `maxBytes`, saem as mais antigas; a recém-copiada sempre fica.
-    mutating func add(_ entry: HistoryEntry, maxBytes: Int = Self.maxBytes) {
-        entries.removeAll { $0.clip.isSameContent(as: entry.clip) }
-        entries.insert(entry, at: 0)
-        entries = Array(entries.prefix(Self.limit))
+    var entries: [HistoryEntry] { pinned + recent }
 
-        var total = entries.reduce(0) { $0 + $1.clip.byteCount }
-        while total > maxBytes, entries.count > 1 {
-            total -= entries.removeLast().clip.byteCount
+    init(pinned: [HistoryEntry] = []) {
+        self.pinned = pinned.map { entry in
+            var entry = entry
+            entry.isPinned = true
+            return entry
         }
     }
 
-    mutating func remove(_ id: HistoryEntry.ID) {
-        entries.removeAll { $0.id == id }
+    /// Cópia repetida volta pro topo das recentes em vez de aparecer duas vezes. Se já está fixada, nada muda.
+    /// Passando de `maxBytes`, saem as mais antigas; a recém-copiada sempre fica.
+    mutating func add(_ entry: HistoryEntry, maxBytes: Int = Self.maxBytes) {
+        guard !pinned.contains(where: { $0.clip.isSameContent(as: entry.clip) }) else { return }
+        recent.removeAll { $0.clip.isSameContent(as: entry.clip) }
+        recent.insert(entry, at: 0)
+        recent = Array(recent.prefix(Self.limit))
+
+        var total = recent.reduce(0) { $0 + $1.clip.byteCount }
+        while total > maxBytes, recent.count > 1 {
+            total -= recent.removeLast().clip.byteCount
+        }
     }
 
-    mutating func clear() {
-        entries = []
+    /// Entra no fim das fixadas, pra não mudar o número das que já estavam lá.
+    mutating func pin(_ id: HistoryEntry.ID) throws {
+        guard !pinned.contains(where: { $0.id == id }) else { throw PinError.alreadyPinned }
+        guard let index = recent.firstIndex(where: { $0.id == id }) else { throw PinError.notFound }
+        var entry = recent.remove(at: index)
+        entry.isPinned = true
+        pinned.append(entry)
+    }
+
+    /// Volta pro topo das recentes, como se tivesse acabado de ser copiada.
+    mutating func unpin(_ id: HistoryEntry.ID) throws {
+        guard !recent.contains(where: { $0.id == id }) else { throw PinError.notPinned }
+        guard let index = pinned.firstIndex(where: { $0.id == id }) else { throw PinError.notFound }
+        var entry = pinned.remove(at: index)
+        entry.isPinned = false
+        add(entry)
+    }
+
+    mutating func remove(_ id: HistoryEntry.ID) {
+        pinned.removeAll { $0.id == id }
+        recent.removeAll { $0.id == id }
+    }
+
+    /// As fixadas ficam.
+    mutating func clearRecent() {
+        recent = []
     }
 }
 

@@ -3,7 +3,7 @@ import Carbon.HIToolbox
 import SwiftUI
 
 /// Fix 3: um atalho abre as últimas cópias (texto ou imagem) e cola a escolhida.
-/// O histórico fica só na memória: some ao sair do app ou desligar o fix.
+/// O histórico fica só na memória: some ao sair do app ou desligar o fix. Só as fixadas vão pro disco.
 final class ClipboardHistoryFix: Fix {
     let id = "clipboardHistory"
     let title = String(localized: "Clipboard history")
@@ -14,6 +14,7 @@ final class ClipboardHistoryFix: Fix {
 
     private let clipboard = Clipboard()
     private let hotKeys = HotKeys()
+    private let pinnedClips = PinnedClips()
     private var history = ClipboardHistory()
     private var panel: HistoryPanel?
 
@@ -23,6 +24,11 @@ final class ClipboardHistoryFix: Fix {
     }
 
     func start() {
+        do {
+            history = ClipboardHistory(pinned: try pinnedClips.load())
+        } catch {
+            NSLog("Remendo: %@", String(describing: error))
+        }
         applyEnabled()
     }
 
@@ -34,7 +40,7 @@ final class ClipboardHistoryFix: Fix {
             clipboard.watch { [weak self] types in self?.record(types: types, source: Self.currentSource()) }
         } else {
             clipboard.stopWatching()
-            history.clear()
+            history.clearRecent()
             closePanel()
         }
         registerHotKey()
@@ -50,7 +56,7 @@ final class ClipboardHistoryFix: Fix {
     }
 
     func clearHistory() {
-        history.clear()
+        history.clearRecent()
     }
 
     private func record(types: [String], source: ClipSource?) {
@@ -95,12 +101,35 @@ final class ClipboardHistoryFix: Fix {
         guard let entry = history.entries.first(where: { $0.id == id }) else { return }
         switch (action, entry.clip) {
         case (.remove, _):
-            history.remove(id)
+            guard changePinned({ $0.remove(id) }) else { return }
             model.update { $0.remove(id) }
+        case (.pin, _):
+            guard changePinned({ try $0.pin(id) }) else { return }
+            model.update { $0.reload(history.entries) }
+        case (.unpin, _):
+            guard changePinned({ try $0.unpin(id) }) else { return }
+            model.update { $0.reload(history.entries) }
         case let (.pastePlain, .text(text, _)):
             paste(entry, as: .text(text, formats: [:]))
         case (.paste, _), (.pastePlain, .image):
             paste(entry, as: entry.clip)
+        }
+    }
+
+    /// Só muda o histórico se as fixadas forem salvas, pra lista nunca mostrar como fixada uma cópia que vai sumir.
+    private func changePinned(_ change: (inout ClipboardHistory) throws -> Void) -> Bool {
+        do {
+            var changed = history
+            try change(&changed)
+            if changed.pinned.map(\.id) != history.pinned.map(\.id) {
+                try pinnedClips.save(changed.pinned)
+            }
+            history = changed
+            return true
+        } catch {
+            NSLog("Remendo: %@", String(describing: error))
+            NSSound.beep()
+            return false
         }
     }
 

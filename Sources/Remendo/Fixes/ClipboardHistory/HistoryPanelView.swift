@@ -61,14 +61,19 @@ struct HistoryPanelView: View {
                 .padding(.horizontal, 10)
                 .padding(.vertical, 1)
             }
+            .onAppear { proxy.scrollTo(model.browser.selectedID) }
             .onChange(of: model.browser.selectedID) { id in
                 withAnimation(HistoryPanelModel.animation) { proxy.scrollTo(id) }
+            }
+            // Fixar muda a cópia de lugar sem mudar a seleção.
+            .onChange(of: entries.map(\.id)) { _ in
+                withAnimation(HistoryPanelModel.animation) { proxy.scrollTo(model.browser.selectedID) }
             }
         }
     }
 
     private func actions(for entry: HistoryEntry) -> some View {
-        ForEach(ClipAction.available(for: entry.clip), id: \.self) { action in
+        ForEach(ClipAction.available(for: entry), id: \.self) { action in
             ActionRow(action: action, isSelected: model.browser.action == action, highlight: highlight, entryID: entry.id) {
                 onRun(action, entry.id)
             }
@@ -149,8 +154,17 @@ private struct EntryCard: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            content
-                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(alignment: .top) {
+                content
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if entry.isPinned {
+                    Image(systemName: "pin.fill")
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                        .padding(.top, 2)
+                        .accessibilityLabel("Pinned")
+                }
+            }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 15)
 
@@ -215,7 +229,7 @@ private struct EntryCard: View {
                 }
             }
             Spacer(minLength: 8)
-            Text(entry.date, style: .time)
+            Text(entry.date, style: Calendar.current.isDateInToday(entry.date) ? .time : .date)
                 .foregroundStyle(.secondary)
                 .fixedSize()
         }
@@ -227,6 +241,8 @@ private extension ClipAction {
         switch self {
         case .paste: "Paste"
         case .pastePlain: "Paste as plain text"
+        case .pin: "Pin"
+        case .unpin: "Unpin"
         case .remove: "Remove from history"
         }
     }
@@ -235,6 +251,7 @@ private extension ClipAction {
         switch self {
         case .paste: "O"
         case .pastePlain: "P"
+        case .pin, .unpin: "F"
         case .remove: "⌫"
         }
     }
