@@ -10,6 +10,11 @@
 "Move down" = "Mover pra baixo";
 "CPU, memory and disk" = "CPU, memória e disco";
 "Open at login" = "Abrir ao iniciar sessão";
+"Language" = "Idioma";
+"Same as the Mac" = "O mesmo do Mac";
+"Reopen" = "Reabrir";
+"Reopen Remendo to change the language" = "Reabra o Remendo pra trocar o idioma";
+"This erases the copies you haven't pinned and ends the Keep awake session." = "Isso apaga as cópias que você não fixou e encerra a sessão do Manter acordado.";
 
 /* Core/AboutSettingsView.swift */
 "Version" = "Versão";

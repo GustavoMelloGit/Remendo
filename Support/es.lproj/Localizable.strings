@@ -1,0 +1,166 @@
+/* Español. A chave é o texto em inglês que está no código; sem tradução aqui, aparece ela. */
+
+/* Core/GeneralSettingsView.swift */
+"How Remendo starts and what its menu looks like." = "Cómo se inicia Remendo y cómo es su menú.";
+"Transparency" = "Transparencia";
+"For the menu and floating windows. The middle is the macOS default." = "Para el menú y las ventanas flotantes. En el centro queda el valor de macOS.";
+"Show in the menu" = "Mostrar en el menú";
+"Drag to reorder. Hiding a fix doesn't turn it off." = "Arrastra para reordenar. Ocultar un elemento no lo desactiva.";
+"Move up" = "Subir";
+"Move down" = "Bajar";
+"CPU, memory and disk" = "CPU, memoria y disco";
+"Open at login" = "Abrir al iniciar sesión";
+"Language" = "Idioma";
+"Same as the Mac" = "El mismo del Mac";
+"Reopen" = "Reabrir";
+"Reopen Remendo to change the language" = "Reabre Remendo para cambiar el idioma";
+"This erases the copies you haven't pinned and ends the Keep awake session." = "Esto borra las copias que no fijaste y finaliza la sesión de Mantener activo.";
+
+/* Core/AboutSettingsView.swift */
+"Version" = "Versión";
+"Small fixes for everyday annoyances on your Mac." = "Pequeños arreglos para las molestias del día a día en tu Mac.";
+"Check for updates…" = "Buscar actualizaciones…";
+"Source code" = "Código fuente";
+
+/* Core/SettingsWindow.swift */
+"General" = "General";
+"About" = "Acerca de";
+"Fixes" = "Arreglos";
+
+/* Core/Panel */
+"Settings" = "Ajustes";
+"DISK" = "DISCO";
+
+/* AppDelegate.swift */
+"Quit" = "Salir";
+"Close window" = "Cerrar ventana";
+
+/* Core/Shortcut.swift */
+"Space" = "Espacio";
+
+/* Core/ShortcutRecorder.swift */
+"Press the shortcut…" = "Pulsa el atajo…";
+"None" = "Ninguno";
+
+/* Fixes/WindowMover/WindowMoverFix.swift */
+"Move between displays" = "Mover entre pantallas";
+"A shortcut sends the frontmost window to the neighboring display, in the direction of the arrow." = "Un atajo envía la ventana del frente a la pantalla vecina, en la dirección de la flecha.";
+
+/* Fixes/LinkRouter/LinkRouterFix.swift */
+"Link router" = "Enrutador de enlaces";
+"Sends each link to the browser that makes sense, not always the default." = "Envía cada enlace al navegador que tiene sentido, no siempre al predeterminado.";
+
+/* Fixes/WindowMover/WindowMoverSettingsView.swift */
+"Move with a shortcut" = "Mover con un atajo";
+"While on, these shortcuts don't reach other apps." = "Mientras está activado, estos atajos no llegan a las demás apps.";
+"Accessibility" = "Accesibilidad";
+"Remendo can move windows" = "Remendo puede mover las ventanas";
+"Allow…" = "Permitir…";
+"Remendo can't move windows" = "Remendo no puede mover las ventanas";
+"If it already shows as on there, remove it (−) and allow it again." = "Si ya aparece activado allí, elimínalo (−) y permítelo de nuevo.";
+"Shortcuts" = "Atajos";
+"Click and press the shortcut. Esc cancels, ⌫ clears." = "Haz clic y pulsa el atajo. Esc cancela, ⌫ borra.";
+"Restore defaults" = "Restaurar valores";
+"Display on the left" = "Pantalla de la izquierda";
+"Display on the right" = "Pantalla de la derecha";
+"Display above" = "Pantalla de arriba";
+"Display below" = "Pantalla de abajo";
+
+/* Fixes/LinkRouter/LinkRouterSettingsView.swift */
+"Open in the browser that's already open" = "Abrir en el navegador que ya está abierto";
+"When off, every link goes to the default browser." = "Desactivado, todos los enlaces van al navegador predeterminado.";
+"Default browser" = "Navegador predeterminado";
+"No browser found" = "No se encontró ningún navegador";
+"To the system, Remendo becomes the browser. Yours is stored here." = "Para el sistema, el navegador pasa a ser Remendo. El tuyo se guarda aquí.";
+"System browser" = "Navegador del sistema";
+"Remendo is receiving links" = "Remendo está recibiendo los enlaces";
+"Receive links…" = "Recibir enlaces…";
+"Remendo isn't receiving links" = "Remendo no está recibiendo los enlaces";
+"Without this, links go straight to the system browser." = "Sin esto, los enlaces van directo al navegador del sistema.";
+"Where each link goes" = "A dónde va cada enlace";
+"No browser open" = "Ningún navegador abierto";
+"Only one open" = "Solo uno abierto";
+"That one" = "Ese mismo";
+"Several, including the default" = "Varios, incluido el predeterminado";
+"Several, without the default" = "Varios, sin el predeterminado";
+"The last one used" = "El último usado";
+
+/* Fixes/ClipboardHistory/ClipboardHistoryFix.swift */
+"Clipboard history" = "Historial de copias";
+"A shortcut shows the last %lld things you copied. Choose one to paste it." = "Un atajo muestra las últimas %lld cosas que copiaste. Elige una para pegarla.";
+
+/* Fixes/ClipboardHistory/HistoryPanelView.swift */
+"Paste" = "Pegar";
+"Paste as plain text" = "Pegar como texto sin formato";
+"Pin" = "Fijar";
+"Unpin" = "Dejar de fijar";
+"Pinned" = "Fijada";
+"Remove from history" = "Eliminar del historial";
+"Image %@" = "Imagen %@";
+"Nothing copied yet" = "Aún no has copiado nada";
+"Nothing found" = "Sin resultados";
+"Press S to search" = "Pulsa S para buscar";
+"Search" = "Buscar";
+
+/* Fixes/ClipboardHistory/ClipboardHistorySettingsView.swift */
+"Clear history" = "Borrar historial";
+"Remember what I copy" = "Guardar lo que copio";
+"Text and images, kept only in memory: quitting or turning this off erases them. What you pin is saved to disk and stays until you unpin it. Passwords marked as private by the app you copy from are skipped." = "Texto e imágenes, solo en la memoria: salir de la app o desactivar esto los borra. Lo que fijes se guarda en el disco y permanece hasta que dejes de fijarlo. Las contraseñas que la app de origen marca como privadas quedan fuera.";
+"Remendo can paste for you" = "Remendo puede pegar por ti";
+"Remendo can't paste for you" = "Remendo no puede pegar por ti";
+"What you choose is only copied, and you paste it with ⌘V." = "Lo que elijas solo se copia, y tú lo pegas con ⌘V.";
+"Show history" = "Mostrar historial";
+"Shortcut" = "Atajo";
+"Restore default" = "Restaurar valor";
+
+/* Fixes/KeepAwake/KeepAwakeFix.swift */
+"Keep awake" = "Mantener activo";
+"Your Mac keeps running with the lid closed, even on battery and without an external display." = "Tu Mac sigue funcionando con la tapa cerrada, incluso con batería y sin pantalla externa.";
+"Start session" = "Empezar sesión";
+"End session" = "Finalizar sesión";
+"The session didn't start" = "La sesión no empezó";
+"1 hour" = "1 hora";
+"4 hours" = "4 horas";
+"8 hours" = "8 horas";
+"Until I turn it off" = "Hasta que lo desactive";
+"Active until you turn it off" = "Activa hasta que la desactives";
+"Active until %@" = "Activa hasta las %@";
+"on" = "activo";
+"until %@" = "hasta las %@";
+"macOS refused to stay awake (error %@)." = "macOS se negó a mantenerse activo (error %@).";
+"The battery is at %lld%%, within the limit you set." = "La batería está al %lld%%, dentro del límite que definiste.";
+"Your Mac is too hot." = "Tu Mac está demasiado caliente.";
+"You ended it" = "La finalizaste tú";
+"Time was up" = "Se acabó el tiempo";
+"The battery reached %lld%%" = "La batería llegó al %lld%%";
+"Your Mac got too hot" = "Tu Mac se calentó demasiado";
+"You or another app put the Mac to sleep" = "Tú u otra app pusieron el Mac en reposo";
+"macOS stopped keeping it awake (error %@)" = "macOS dejó de mantenerlo activo (error %@)";
+"Remendo quit" = "Se cerró Remendo";
+"Remendo closed unexpectedly" = "Remendo se cerró inesperadamente";
+
+/* Fixes/KeepAwake/KeepAwakeSettingsView.swift */
+"Duration" = "Duración";
+"Last session" = "Última sesión";
+"The display can turn off and your Mac can lock as usual. Don't leave it running in a backpack or anywhere without ventilation: it can overheat." = "La pantalla puede apagarse y tu Mac puede bloquearse como siempre. No dejes la sesión activa en una mochila ni en un lugar sin ventilación: puede sobrecalentarse.";
+"End when the battery reaches" = "Finalizar cuando la batería llegue al";
+"Only counts while the charger is unplugged." = "Solo cuenta con el cargador desconectado.";
+"Your Mac may still stay awake with the lid closed. Restart it to go back to normal." = "Es posible que tu Mac siga activo con la tapa cerrada. Reinícialo para volver a la normalidad.";
+
+/* Fixes/KeyboardCleaning */
+"Keyboard cleaning" = "Limpiar teclado";
+"Locks the keyboard so you can wipe it without typing anything." = "Bloquea el teclado para que le pases un paño sin escribir nada.";
+"The keyboard wasn't locked" = "No se bloqueó el teclado";
+"An app is protecting what you type, as password fields do. Close that field and try again." = "Una app está protegiendo lo que escribes, como hacen los campos de contraseña. Cierra ese campo e inténtalo de nuevo.";
+"The keyboard was unlocked early" = "El teclado se desbloqueó antes de tiempo";
+"An app started protecting what you type, as password fields do, and macOS doesn't let Remendo lock the keyboard then." = "Una app empezó a proteger lo que escribes, como hacen los campos de contraseña, y en ese caso macOS no deja que Remendo bloquee el teclado.";
+"Remendo lost the Accessibility permission." = "Remendo perdió el permiso de Accesibilidad.";
+"macOS refused to lock the keyboard." = "macOS se negó a bloquear el teclado.";
+"Keyboard locked" = "Teclado bloqueado";
+"Unlock" = "Desbloquear";
+"Unlock by itself after" = "Desbloquear solo después de";
+"You can unlock it earlier with the mouse." = "Puedes desbloquearlo antes con el ratón.";
+"Lock keyboard" = "Bloquear teclado";
+"The power button and Touch ID can't be locked." = "El botón de encendido y Touch ID no se pueden bloquear.";
+"Remendo can lock the keyboard" = "Remendo puede bloquear el teclado";
+"Remendo can't lock the keyboard" = "Remendo no puede bloquear el teclado";

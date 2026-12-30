@@ -4,13 +4,13 @@
 
 A macOS menu bar app with small fixes for everyday annoyances.
 
-Available in English and Portuguese. It follows your Mac's language, and uses English for any other.
+Available in English, Portuguese and Spanish. It follows your Mac's language, and uses English for any other. To pick one just for Remendo, go to **Settings** → **General** → **Language**.
 
 ## Menu
 
 Click the bandage icon in the menu bar. Three rings show how much CPU, memory and disk is in use, green, then orange from 75% and red from 90%. Hover one to see the number, click it to open Activity Monitor on that tab.
 
-Below them, each fix has a switch, and **Keep awake** has a submenu. Click a fix's name to open its settings. **Settings** also has a General page, to choose what shows up in the menu and in which order, open Remendo at login and, on macOS 26, set how transparent the menu and floating windows are. The **About** page shows the version and checks for updates.
+Below them, each fix has a switch, and **Keep awake** has a submenu. Click a fix's name to open its settings. **Settings** also has a General page, to choose what shows up in the menu and in which order, open Remendo at login, change its language and, on macOS 26, set how transparent the menu and floating windows are. The **About** page shows the version and checks for updates.
 
 ## Fixes
 
@@ -162,7 +162,7 @@ macOS ties the Accessibility permission to this certificate, so it survives buil
    Its `id` is saved in the preferences, so never change it.
 4. Decision logic goes in a `<Name>Rule.swift` without AppKit, with tests in `Tests/RemendoTests/`.
 5. `panelControl()` says what the row has: a switch or a submenu. To undo something when the app quits, use `stop()`.
-6. Write the interface text in English and add the Portuguese translation to `Support/pt.lproj/Localizable.strings`.
+6. Write the interface text in English and add the Portuguese and Spanish translations to `Support/pt.lproj/Localizable.strings` and `Support/es.lproj/Localizable.strings`.
    SwiftUI literals are translated automatically; anywhere else, use `String(localized:)`. Without a translation, the English text shows up.
 
 ## Tests
@@ -185,7 +185,9 @@ Sources/Remendo/
 │   ├── SettingsHeader.swift    icon, name and summary at the top of a page
 │   ├── GeneralSettingsView.swift  General page
 │   ├── AboutSettingsView.swift  About page: version, update check and project link
+│   ├── AppLanguage.swift       language of the app: the Mac's or a chosen one
 │   ├── LaunchAtLogin.swift     opens Remendo at login
+│   ├── Relauncher.swift        quits and opens Remendo again
 │   ├── ActivityMonitor.swift   opens Activity Monitor on a tab
 │   ├── Panel/                  what the menu bar icon opens
 │   │   ├── PanelMenu.swift       the menu: meters, one row per fix, footer
@@ -240,7 +242,7 @@ Sources/Remendo/
         └── KeyboardCleaningFix.swift          ties it all together
 Tests/RemendoTests/           rule tests (Swift Testing)
 Support/Info.plist            registers http/https
-Support/pt.lproj/             Portuguese translation (English is in the code)
+Support/{pt,es}.lproj/        Portuguese and Spanish translations (English is in the code)
 Support/installer/            installer screens and scripts
 build.sh                      builds Remendo.app
 scripts/package-installer.sh  builds Remendo.pkg

@@ -7,6 +7,7 @@ struct GeneralSettingsView: View {
 
     @AppStorage(Settings.Key.glassTransparency) private var transparency = GlassTransparency.system
     @State private var launchesAtLogin = LaunchAtLogin.isEnabled
+    @State private var language = Settings.language
 
     var body: some View {
         SettingsHeader(symbol: "gearshape.fill", tint: .gray, title: String(localized: "General"),
@@ -23,6 +24,33 @@ struct GeneralSettingsView: View {
                 }
                 refresh()
             })
+        }
+        Section {
+            Picker("Language", selection: Binding {
+                language
+            } set: { chosen in
+                Settings.language = chosen
+                refresh()
+            }) {
+                ForEach(AppLanguage.allCases, id: \.self) { option in
+                    option.name.map { Text(verbatim: $0) } ?? Text("Same as the Mac")
+                }
+            }
+            if language.needsReopening(running: .running, systemPreferences: Settings.systemLanguages) {
+                LabeledContent {
+                    Button("Reopen") {
+                        do {
+                            try Relauncher.relaunch()
+                        } catch {
+                            NSLog("Remendo: %@", String(describing: error))
+                            NSSound.beep()
+                        }
+                    }
+                } label: {
+                    Caption("Reopen Remendo to change the language",
+                            detail: "This erases the copies you haven't pinned and ends the Keep awake session.")
+                }
+            }
         }
         .onAppear(perform: refresh)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
@@ -45,6 +73,7 @@ struct GeneralSettingsView: View {
 
     private func refresh() {
         launchesAtLogin = LaunchAtLogin.isEnabled
+        language = Settings.language
     }
 }
 

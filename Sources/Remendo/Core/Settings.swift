@@ -6,6 +6,8 @@ enum Settings {
 
     /// Também usadas pelo `@AppStorage` das telas de ajustes.
     enum Key {
+        /// Do macOS, por isso sem o prefixo.
+        static let language = "AppleLanguages"
         static let glassTransparency = "general.glassTransparency"
         static let panelOrder = "general.panelOrder"
         static let hiddenPanelItems = "general.hiddenPanelItems"
@@ -18,6 +20,26 @@ enum Settings {
         static let keepAwakeBatteryLimit = "keepAwake.batteryLimit"
         static let keepAwakeLastEnding = "keepAwake.lastEnding"
         static let keyboardCleaningLimit = "keyboardCleaning.limit"
+    }
+
+    static var language: AppLanguage {
+        get {
+            // Direto do domínio do app: a leitura comum cairia na lista do Mac.
+            let own = Bundle.main.bundleIdentifier.flatMap(defaults.persistentDomain(forName:))
+            return AppLanguage(preferences: own?[Key.language] as? [String])
+        }
+        set {
+            if let preferences = newValue.preferences {
+                defaults.set(preferences, forKey: Key.language)
+            } else {
+                defaults.removeObject(forKey: Key.language)
+            }
+        }
+    }
+
+    /// Os idiomas do Mac, em ordem de preferência.
+    static var systemLanguages: [String] {
+        defaults.persistentDomain(forName: UserDefaults.globalDomain)?[Key.language] as? [String] ?? []
     }
 
     /// De 0 (opaco) a 1. No meio, o vidro do macOS.
