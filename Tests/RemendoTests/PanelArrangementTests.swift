@@ -26,10 +26,10 @@ import Testing
     func hidesOneMeter() {
         var arrangement = PanelArrangement()
         arrangement.hide(.disk)
-        #expect(arrangement.visibleMeters == [.processor, .memory])
+        #expect(arrangement.visibleMeters == [.processor, .graphics, .memory])
         #expect(arrangement.visible([.meters]) == [.meters])
         arrangement.show(.disk)
-        #expect(arrangement.visibleMeters == [.processor, .memory, .disk])
+        #expect(arrangement.visibleMeters == [.processor, .graphics, .memory, .disk])
     }
 
     @Test("esconder o último medidor esconde o item, que volta com ele")

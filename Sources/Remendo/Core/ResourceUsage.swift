@@ -1,4 +1,5 @@
 import Foundation
+import IOKit
 
 /// Quanto de um recurso do Mac está ocupado, de 0 a 1.
 struct ResourceUsage: Equatable {
@@ -63,6 +64,26 @@ extension ResourceUsage {
         return ResourceUsage(
             fraction: pages * Double(vm_kernel_page_size) / Double(ProcessInfo.processInfo.physicalMemory)
         )
+    }
+
+    /// Com mais de uma GPU, vale a mais ocupada. `nil` se o driver não informa o uso.
+    static func graphics() -> ResourceUsage? {
+        var iterator: io_iterator_t = 0
+        guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching("IOAccelerator"), &iterator) == KERN_SUCCESS
+        else { return nil }
+        defer { IOObjectRelease(iterator) }
+
+        var percents: [Int] = []
+        while case let service = IOIteratorNext(iterator), service != 0 {
+            defer { IOObjectRelease(service) }
+            let statistics = IORegistryEntryCreateCFProperty(
+                service, "PerformanceStatistics" as CFString, kCFAllocatorDefault, 0
+            )?.takeRetainedValue() as? [String: Any]
+            if let percent = statistics?["Device Utilization %"] as? Int {
+                percents.append(percent)
+            }
+        }
+        return percents.max().map { ResourceUsage(fraction: Double($0) / 100) }
     }
 
     /// Espaço ocupado no disco principal. Conta como livre o que o macOS apaga sozinho, igual ao Finder.
