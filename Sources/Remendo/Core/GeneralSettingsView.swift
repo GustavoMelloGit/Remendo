@@ -77,11 +77,13 @@ struct GeneralSettingsView: View {
     }
 }
 
-/// Lista dos itens do painel. Arrastar muda a ordem e a chave esconde.
+/// Lista dos itens do painel. Arrastar muda a ordem e a chave esconde. Os medidores também têm uma chave cada.
 private struct PanelArrangementList: View {
     /// Medidas das linhas do `Form`, pra lista não destoar das outras seções.
     private static let rowHeight: CGFloat = 37
     private static let rowMargin: CGFloat = 4
+    /// Alinha o ícone do medidor com o título do item.
+    private static let meterIndent: CGFloat = 20
 
     let fixes: [Fix]
 
@@ -95,25 +97,30 @@ private struct PanelArrangementList: View {
         // O `Form` não deixa arrastar linhas; só a `List`.
         List {
             ForEach(items, id: \.self) { item in
-                HStack {
-                    DragHandle()
-                    title(of: item)
-                    Spacer()
-                    Toggle(isOn: isShown(item)) { title(of: item) }
-                        .labelsHidden()
-                        .toggleStyle(.switch)
-                        .controlSize(.mini)
+                VStack(spacing: 0) {
+                    row(title(of: item), isOn: isShown(item)) { DragHandle() }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityAction(named: Text("Move up")) { move(item, by: -1) }
+                        .accessibilityAction(named: Text("Move down")) { move(item, by: 1) }
+                    if item == .meters, showsMeters {
+                        ForEach(Meter.allCases, id: \.self) { meter in
+                            row(Text(meter.title), isOn: isShown(meter)) {
+                                Image(systemName: meter.symbol)
+                                    .foregroundStyle(.secondary)
+                                    .frame(width: 20)
+                                    .padding(.leading, Self.meterIndent)
+                                    .accessibilityHidden(true)
+                            }
+                            .accessibilityElement(children: .combine)
+                        }
+                    }
                 }
-                .frame(height: Self.rowHeight)
                 .overlay(alignment: .bottom) {
                     if item != items.last { Divider() }
                 }
                 .padding(.horizontal, Self.rowMargin)
                 .listRowInsets(EdgeInsets())
                 .listRowSeparator(.hidden)
-                .accessibilityElement(children: .combine)
-                .accessibilityAction(named: Text("Move up")) { move(item, by: -1) }
-                .accessibilityAction(named: Text("Move down")) { move(item, by: 1) }
             }
             .onMove { source, destination in
                 var order = items
@@ -125,11 +132,26 @@ private struct PanelArrangementList: View {
         .scrollContentBackground(.hidden)
         .scrollDisabled(true)
         .environment(\.defaultMinListRowHeight, Self.rowHeight)
-        .frame(height: Self.rowHeight * CGFloat(items.count))
+        .frame(height: Self.rowHeight * CGFloat(items.count + (showsMeters ? Meter.allCases.count : 0)))
+    }
+
+    private var showsMeters: Bool { !arrangement.hidden.contains(.meters) }
+
+    private func row(_ title: Text, isOn: Binding<Bool>, @ViewBuilder leading: () -> some View) -> some View {
+        HStack {
+            leading()
+            title
+            Spacer()
+            Toggle(isOn: isOn) { title }
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .controlSize(.mini)
+        }
+        .frame(height: Self.rowHeight)
     }
 
     private func title(of item: PanelItem) -> Text {
-        fixes.first { .fix($0) == item }.map { Text($0.title) } ?? Text("CPU, memory and disk")
+        fixes.first { .fix($0) == item }.map { Text($0.title) } ?? Text("Meters")
     }
 
     private func isShown(_ item: PanelItem) -> Binding<Bool> {
@@ -140,6 +162,19 @@ private struct PanelArrangementList: View {
                 arrangement.hidden.remove(item)
             } else {
                 arrangement.hidden.insert(item)
+            }
+            Settings.panelArrangement = arrangement
+        }
+    }
+
+    private func isShown(_ meter: Meter) -> Binding<Bool> {
+        Binding {
+            arrangement.visibleMeters.contains(meter)
+        } set: { isShown in
+            if isShown {
+                arrangement.show(meter)
+            } else {
+                arrangement.hide(meter)
             }
             Settings.panelArrangement = arrangement
         }

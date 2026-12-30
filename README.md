@@ -8,9 +8,9 @@ Available in English, Portuguese and Spanish. It follows your Mac's language, an
 
 ## Menu
 
-Click the bandage icon in the menu bar. Three rings show how much CPU, memory and disk is in use, green, then orange from 75% and red from 90%. Hover one to see the number, click it to open Activity Monitor on that tab.
+Click the bandage icon in the menu bar. Four rings show how much CPU, GPU, memory and disk is in use, green, then orange from 75% and red from 90%. Hover one to see the number, click it to open Activity Monitor on that tab (GPU opens the CPU tab, which lists GPU use per app).
 
-Below them, each fix has a switch, and **Keep awake** has a submenu. Click a fix's name to open its settings. **Settings** also has a General page, to choose what shows up in the menu and in which order, open Remendo at login, change its language and, on macOS 26, set how transparent the menu and floating windows are. The **About** page shows the version and checks for updates.
+Below them, each fix has a switch, and **Keep awake** has a submenu. Click a fix's name to open its settings. **Settings** also has a General page, to choose what shows up in the menu, including each ring, and in which order, open Remendo at login, change its language and, on macOS 26, set how transparent the menu and floating windows are. The **About** page shows the version and checks for updates.
 
 ## Fixes
 
@@ -173,6 +173,15 @@ scripts/test.sh
 
 `scripts/release.sh` runs them before each release.
 
+## Resource limits
+
+```bash
+./build.sh && scripts/check-footprint.sh
+```
+
+Measures CPU, wakeups, memory and app size with Remendo idle and the menu closed, and fails if any of them is over the limits at the top of the script.
+It takes about 40 seconds and runs on separate copies, so the installed app keeps running. A release over the limit isn't published.
+
 ## Structure
 
 ```
@@ -193,9 +202,9 @@ Sources/Remendo/
 │   │   ├── PanelMenu.swift       the menu: meters, one row per fix, footer
 │   │   ├── PanelArrangement.swift  order and hidden items
 │   │   ├── PanelRows.swift       rows and footer
-│   │   └── Meters.swift          CPU, memory and disk rings
+│   │   └── Meters.swift          CPU, GPU, memory and disk rings
 │   ├── Glass.swift             glass background and its transparency
-│   ├── ResourceUsage.swift     reads CPU, memory and disk use
+│   ├── ResourceUsage.swift     reads CPU, GPU, memory and disk use
 │   ├── KeyboardBlocker.swift   swallows every key
 │   ├── Settings.swift          preferences (UserDefaults)
 │   ├── Caption.swift           title + explanation, used in the settings pages

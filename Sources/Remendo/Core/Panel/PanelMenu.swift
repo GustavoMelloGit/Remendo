@@ -52,7 +52,7 @@ final class PanelMenu: NSMenu, NSMenuDelegate {
 
     func menuWillOpen(_ menu: NSMenu) {
         guard visibleItems().contains(.meters) else { return }
-        meters.start()
+        meters.start(arrangement().visibleMeters)
     }
 
     func menuDidClose(_ menu: NSMenu) {
@@ -66,7 +66,7 @@ final class PanelMenu: NSMenu, NSMenuDelegate {
     }
 
     private func metersItem() -> NSMenuItem {
-        viewItem(MetersView(model: meters) { [weak self] tab in
+        viewItem(MetersView(model: meters, meters: arrangement().visibleMeters) { [weak self] tab in
             self?.closeAndRun { Task { await ActivityMonitor.open(tab) } }
         })
     }

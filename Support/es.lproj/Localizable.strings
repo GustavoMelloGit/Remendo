@@ -8,7 +8,7 @@
 "Drag to reorder. Hiding a fix doesn't turn it off." = "Arrastra para reordenar. Ocultar un elemento no lo desactiva.";
 "Move up" = "Subir";
 "Move down" = "Bajar";
-"CPU, memory and disk" = "CPU, memoria y disco";
+"Meters" = "Medidores";
 "Open at login" = "Abrir al iniciar sesión";
 "Language" = "Idioma";
 "Same as the Mac" = "El mismo del Mac";
@@ -29,6 +29,8 @@
 
 /* Core/Panel */
 "Settings" = "Ajustes";
+"Memory" = "Memoria";
+"Disk" = "Disco";
 "DISK" = "DISCO";
 
 /* AppDelegate.swift */
