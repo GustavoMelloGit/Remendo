@@ -15,6 +15,8 @@ REPO="${GITHUB_REPOSITORY:-GustavoMelloGit/Remendo}"
 # Tira o título "## [x.y.z](link) (data)": o diálogo do Sparkle já mostra a versão.
 NOTES=$(echo "${2:-}" | base64 --decode | sed '1{/^#/d;}')
 
+# A release sobe todo build/Remendo-*.zip, então os das versões anteriores não podem ficar aqui.
+rm -f build/Remendo-*.zip
 VERSION="$VERSION" ./build.sh
 # Nada foi publicado ainda: se passar do limite, a release para aqui.
 scripts/check-footprint.sh
