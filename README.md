@@ -1,3 +1,5 @@
+<img src="Support/icon/AppIcon-1024.png" width="160" alt="">
+
 # Remendo
 
 A macOS menu bar app with small fixes for everyday annoyances.
@@ -8,7 +10,7 @@ Available in English and Portuguese. It follows your Mac's language, and uses En
 
 Click the bandage icon in the menu bar. Three rings show how much CPU, memory and disk is in use, green, then orange from 75% and red from 90%. Hover one to see the number, click it to open Activity Monitor on that tab.
 
-Below them, each fix has a switch, and **Keep awake** has a submenu. Click a fix's name to open its settings. **Settings** also has a General page, to choose what shows up in the menu and in which order, open Remendo at login, check for updates and, on macOS 26, set how transparent the menu and floating windows are.
+Below them, each fix has a switch, and **Keep awake** has a submenu. Click a fix's name to open its settings. **Settings** also has a General page, to choose what shows up in the menu and in which order, open Remendo at login and, on macOS 26, set how transparent the menu and floating windows are. The **About** page shows the version and checks for updates.
 
 ## Fixes
 
@@ -179,8 +181,9 @@ Sources/Remendo/
 ├── AppDelegate.swift         menu bar icon and incoming links
 ├── Core/
 │   ├── Fix.swift               fix protocol + ActionMenuItem
-│   ├── SettingsWindow.swift    settings window (sidebar with General and the fixes)
+│   ├── SettingsWindow.swift    settings window (sidebar with General, the fixes and About)
 │   ├── GeneralSettingsView.swift  General page
+│   ├── AboutSettingsView.swift  About page: version, update check and project link
 │   ├── LaunchAtLogin.swift     opens Remendo at login
 │   ├── ActivityMonitor.swift   opens Activity Monitor on a tab
 │   ├── Panel/                  what the menu bar icon opens

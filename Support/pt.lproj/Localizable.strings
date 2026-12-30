@@ -9,10 +9,16 @@
 "Move down" = "Mover pra baixo";
 "CPU, memory and disk" = "CPU, memória e disco";
 "Open at login" = "Abrir ao iniciar sessão";
+
+/* Core/AboutSettingsView.swift */
+"Version %@" = "Versão %@";
+"Small fixes for everyday annoyances on your Mac." = "Pequenos consertos pros incômodos do dia a dia no Mac.";
 "Check for updates…" = "Procurar atualizações…";
+"View on GitHub" = "Ver no GitHub";
 
 /* Core/SettingsWindow.swift */
 "General" = "Geral";
+"About" = "Sobre";
 
 /* Core/Panel */
 "Settings" = "Ajustes";

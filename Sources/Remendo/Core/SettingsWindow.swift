@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Janela de ajustes: barra lateral com a página geral e os fixes e, ao lado, os ajustes do selecionado.
+/// Janela de ajustes: barra lateral com a página geral, os fixes e o Sobre e, ao lado, a página selecionada.
 final class SettingsWindow {
     private let fixes: [Fix]
     private let checkForUpdates: () -> Void
@@ -45,6 +45,7 @@ final class SettingsWindow {
 private enum SettingsPage: Hashable {
     case general
     case fix(id: String)
+    case about
 }
 
 /// Qual página está selecionada na barra lateral. A lista usa `nil` quando não há seleção.
@@ -64,18 +65,21 @@ private struct SettingsView: View {
                 ForEach(fixes, id: \.id) { fix in
                     Label(fix.title, systemImage: fix.symbol).tag(SettingsPage.fix(id: fix.id))
                 }
+                Label("About", systemImage: "info.circle").tag(SettingsPage.about)
             }
             .navigationSplitViewColumnWidth(min: 180, ideal: 200, max: 260)
         } detail: {
             Form {
                 switch navigation.selection {
                 case .general:
-                    GeneralSettingsView(fixes: fixes, checkForUpdates: checkForUpdates)
+                    GeneralSettingsView(fixes: fixes)
                 case let .fix(id):
                     if let fix = fixes.first(where: { $0.id == id }) {
                         FixHeader(fix: fix)
                         fix.settingsView()
                     }
+                case .about:
+                    AboutSettingsView(checkForUpdates: checkForUpdates)
                 case nil:
                     EmptyView()
                 }

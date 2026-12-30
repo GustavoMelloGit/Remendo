@@ -4,7 +4,6 @@ import SwiftUI
 /// Ajustes do app, que não são de nenhum fix.
 struct GeneralSettingsView: View {
     let fixes: [Fix]
-    let checkForUpdates: () -> Void
 
     @AppStorage(Settings.Key.glassTransparency) private var transparency = GlassTransparency.system
     @State private var launchesAtLogin = LaunchAtLogin.isEnabled
@@ -34,7 +33,6 @@ struct GeneralSettingsView: View {
                 }
                 refresh()
             })
-            Button("Check for updates…", action: checkForUpdates)
         }
         .onAppear(perform: refresh)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
