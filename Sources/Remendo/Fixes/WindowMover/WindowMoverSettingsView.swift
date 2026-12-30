@@ -14,9 +14,8 @@ struct WindowMoverSettingsView: View {
     var body: some View {
         Group {
             if !isTrusted {
-                PermissionNotice(title: "Remendo can't move windows",
-                                 detail: "Turn it on in System Settings → Accessibility. If it's already on there, remove it (−) and allow it again.",
-                                 button: "Allow…") {
+                PermissionNotice(title: "Turn on Accessibility to move windows",
+                                 detail: "It's in System Settings. If it's already on there, remove Remendo from the list (−) and turn it on again.") {
                     Accessibility.requestAccess()
                 }
             }

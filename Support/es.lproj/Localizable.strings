@@ -53,9 +53,8 @@
 /* Fixes/WindowMover/WindowMoverSettingsView.swift */
 "Move with a shortcut" = "Mover con un atajo";
 "While on, these shortcuts don't reach other apps." = "Mientras está activado, estos atajos no llegan a las demás apps.";
-"Allow…" = "Permitir…";
-"Remendo can't move windows" = "Remendo no puede mover las ventanas";
-"Turn it on in System Settings → Accessibility. If it's already on there, remove it (−) and allow it again." = "Actívalo en Ajustes del Sistema → Accesibilidad. Si ya aparece activado allí, elimínalo (−) y permítelo de nuevo.";
+"Turn on Accessibility to move windows" = "Activa Accesibilidad para mover ventanas";
+"It's in System Settings. If it's already on there, remove Remendo from the list (−) and turn it on again." = "Está en Ajustes del Sistema. Si ya está activada allí, elimina Remendo de la lista (−) y actívala de nuevo.";
 "Shortcuts" = "Atajos";
 "Click and press the shortcut. Esc cancels, ⌫ clears." = "Haz clic y pulsa el atajo. Esc cancela, ⌫ borra.";
 "Restore defaults" = "Restaurar valores";
@@ -70,9 +69,8 @@
 "Default browser" = "Navegador predeterminado";
 "No browser found" = "No se encontró ningún navegador";
 "To the system, Remendo becomes the browser. Yours is stored here." = "Para el sistema, el navegador pasa a ser Remendo. El tuyo se guarda aquí.";
-"Receive links…" = "Recibir enlaces…";
-"Remendo isn't receiving links" = "Remendo no está recibiendo los enlaces";
-"Without this, links go straight to the system browser." = "Sin esto, los enlaces van directo al navegador del sistema.";
+"Turn on Remendo as the system browser to route your links" = "Activa Remendo como navegador del sistema para dirigir tus enlaces";
+"Until then, every link opens in the current system browser." = "Hasta entonces, todos los enlaces se abren en el navegador actual del sistema.";
 "Where each link goes" = "A dónde va cada enlace";
 "No browser open" = "Ningún navegador abierto";
 "Only one open" = "Solo uno abierto";
@@ -102,8 +100,8 @@
 "Clear history" = "Borrar historial";
 "Remember what I copy" = "Guardar lo que copio";
 "Text and images, kept only in memory: quitting or turning this off erases them. What you pin is saved to disk and stays until you unpin it. Passwords marked as private by the app you copy from are skipped." = "Texto e imágenes, solo en la memoria: salir de la app o desactivar esto los borra. Lo que fijes se guarda en el disco y permanece hasta que dejes de fijarlo. Las contraseñas que la app de origen marca como privadas quedan fuera.";
-"Remendo can't paste for you" = "Remendo no puede pegar por ti";
-"What you choose is only copied, and you paste it with ⌘V." = "Lo que elijas solo se copia, y tú lo pegas con ⌘V.";
+"Turn on Accessibility to paste straight from the history" = "Activa Accesibilidad para pegar directo desde el historial";
+"Until then, your choice is only copied and you paste it with ⌘V." = "Hasta entonces, lo que elijas solo se copia, y tú lo pegas con ⌘V.";
 "Show history" = "Mostrar historial";
 "Shortcut" = "Atajo";
 "Restore default" = "Restaurar valor";
@@ -157,4 +155,7 @@
 "You can unlock it earlier with the mouse." = "Puedes desbloquearlo antes con el ratón.";
 "Lock keyboard" = "Bloquear teclado";
 "The power button and Touch ID can't be locked." = "El botón de encendido y Touch ID no se pueden bloquear.";
-"Remendo can't lock the keyboard" = "Remendo no puede bloquear el teclado";
+"Turn on Accessibility to lock the keyboard" = "Activa Accesibilidad para bloquear el teclado";
+
+/* Core/PermissionNotice.swift */
+"Turn on…" = "Activar…";

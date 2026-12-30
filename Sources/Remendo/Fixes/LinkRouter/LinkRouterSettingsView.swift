@@ -14,9 +14,8 @@ struct LinkRouterSettingsView: View {
     var body: some View {
         Group {
             if !isReceivingLinks {
-                PermissionNotice(title: "Remendo isn't receiving links",
-                                 detail: "Without this, links go straight to the system browser.",
-                                 button: "Receive links…") {
+                PermissionNotice(title: "Turn on Remendo as the system browser to route your links",
+                                 detail: "Until then, every link opens in the current system browser.") {
                     fix.becomeSystemDefault { refresh() }
                 }
             }

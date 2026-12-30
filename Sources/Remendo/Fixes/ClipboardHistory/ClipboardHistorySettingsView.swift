@@ -14,9 +14,8 @@ struct ClipboardHistorySettingsView: View {
     var body: some View {
         Group {
             if !isTrusted {
-                PermissionNotice(title: "Remendo can't paste for you",
-                                 detail: "What you choose is only copied, and you paste it with ⌘V.",
-                                 button: "Allow…") {
+                PermissionNotice(title: "Turn on Accessibility to paste straight from the history",
+                                 detail: "Until then, your choice is only copied and you paste it with ⌘V.") {
                     Accessibility.requestAccess()
                 }
             }
