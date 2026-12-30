@@ -68,7 +68,7 @@ private struct SettingsView: View {
     var body: some View {
         NavigationSplitView {
             List(selection: $navigation.selection) {
-                Section {
+                Section("Fixes") {
                     ForEach(fixes, id: \.id) { fix in
                         row(Text(fix.title), symbol: fix.symbol, tint: fix.tint)
                             .tag(SettingsPage.fix(id: fix.id))
@@ -77,6 +77,13 @@ private struct SettingsView: View {
                 Section {
                     row(Text("General"), symbol: "gearshape.fill", tint: .gray).tag(SettingsPage.general)
                     row(Text("About"), symbol: "info", tint: .gray).tag(SettingsPage.about)
+                } header: {
+                    VStack(alignment: .leading, spacing: 10) {
+                        // O cabeçalho vai até a borda da barra; a margem iguala os dois lados.
+                        Divider().padding(.trailing, 12)
+                        Text(verbatim: "Remendo")
+                    }
+                    .padding(.bottom, 5)
                 }
             }
             .navigationSplitViewColumnWidth(min: 200, ideal: 220, max: 260)
