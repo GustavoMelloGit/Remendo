@@ -82,7 +82,7 @@
 "The last one used" = "O usado por último";
 
 /* Fixes/ClipboardHistory/ClipboardHistoryFix.swift */
-"Clipboard history" = "Histórico de cópias";
+"Clipboard history" = "Área de transferência";
 "A shortcut shows the last %lld things you copied. Choose one to paste it." = "Um atalho mostra as últimas %lld coisas que você copiou. Escolha uma pra colar.";
 
 /* Fixes/ClipboardHistory/HistoryPanelView.swift */
