@@ -16,7 +16,7 @@ struct ClipboardHistorySettingsView: View {
             Section {
                 Toggle(isOn: $enabled) {
                     Caption("Remember what I copy",
-                            detail: "Text and images, never saved to disk: quitting or turning this off erases it. Passwords marked as private by the app you copy from are skipped.")
+                            detail: "Text and images, kept only in memory: quitting or turning this off erases them. What you pin is saved to disk and stays until you unpin it. Passwords marked as private by the app you copy from are skipped.")
                 }
                 Button("Clear history") {
                     fix.clearHistory()

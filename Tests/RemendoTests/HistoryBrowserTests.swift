@@ -110,11 +110,22 @@ struct HistoryBrowserTests {
         #expect(browser.handle(.character("0")) == .ignored)
     }
 
+    @Test("com fixadas em cima, abre na última cópia, e F fixa ou desafixa")
+    func pinning() {
+        var history = ClipboardHistory(pinned: [entries[0]])
+        history.add(entries[1])
+        var browser = HistoryBrowser(entries: history.entries)
+        #expect(browser.selectedID == entries[1].id)
+        #expect(browser.handle(.character("f")) == .run(.pin, entries[1].id))
+        _ = browser.handle(.up)
+        #expect(browser.handle(.character("f")) == .run(.unpin, entries[0].id))
+    }
+
     @Test("imagem não cola como texto")
     func imageHasNoPlainText() throws {
         var browser = HistoryBrowser(entries: [try imageEntry()])
         #expect(browser.handle(.character("p")) == .ignored)
         _ = browser.handle(.nextAction)
-        #expect(browser.action == .remove)
+        #expect(browser.action == .pin)
     }
 }

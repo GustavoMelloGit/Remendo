@@ -2,12 +2,13 @@ import Foundation
 
 /// O que dá pra fazer com uma cópia.
 enum ClipAction: Hashable {
-    case paste, pastePlain, remove
+    case paste, pastePlain, pin, unpin, remove
 
-    static func available(for clip: Clip) -> [ClipAction] {
-        switch clip {
-        case .text: [.paste, .pastePlain, .remove]
-        case .image: [.paste, .remove]
+    static func available(for entry: HistoryEntry) -> [ClipAction] {
+        let pinning: ClipAction = entry.isPinned ? .unpin : .pin
+        return switch entry.clip {
+        case .text: [.paste, .pastePlain, pinning, .remove]
+        case .image: [.paste, pinning, .remove]
         }
     }
 }
@@ -41,7 +42,8 @@ struct HistoryBrowser {
 
     init(entries: [HistoryEntry]) {
         self.entries = entries
-        selectedID = entries.first?.id
+        // A última cópia, e não a primeira fixada: abrir e dar enter sempre cola o que acabou de ser copiado.
+        selectedID = (entries.first { !$0.isPinned } ?? entries.first)?.id
     }
 
     var visible: [HistoryEntry] {
@@ -69,6 +71,7 @@ struct HistoryBrowser {
         case (.browsing, .character("s")): return startSearch()
         case (.browsing, .character("o")): return run(.paste)
         case (.browsing, .character("p")): return run(.pastePlain)
+        case (.browsing, .character("f")): return run(selected?.isPinned == true ? .unpin : .pin)
         case let (.browsing, .character(digit)):
             guard let number = digit.wholeNumberValue, entries.indices.contains(number - 1) else { return .ignored }
             return .run(.paste, entries[number - 1].id)
@@ -106,6 +109,13 @@ struct HistoryBrowser {
         action = .paste
     }
 
+    /// Troca a lista depois de fixar ou desafixar, sem perder a seleção.
+    mutating func reload(_ entries: [HistoryEntry]) {
+        self.entries = entries
+        action = .paste
+        keepSelectionVisible()
+    }
+
     /// Tira a cópia da lista e seleciona a que ficou no lugar dela.
     mutating func remove(_ id: HistoryEntry.ID) {
         let index = visible.firstIndex { $0.id == id }
@@ -119,7 +129,7 @@ struct HistoryBrowser {
     // MARK: -
 
     private func run(_ action: ClipAction) -> Outcome {
-        guard let selected, ClipAction.available(for: selected.clip).contains(action) else { return .ignored }
+        guard let selected, ClipAction.available(for: selected).contains(action) else { return .ignored }
         return .run(action, selected.id)
     }
 
@@ -133,7 +143,7 @@ struct HistoryBrowser {
 
     private mutating func moveAction(by step: Int) -> Outcome {
         guard let selected else { return .handled }
-        let actions = ClipAction.available(for: selected.clip)
+        let actions = ClipAction.available(for: selected)
         let index = actions.firstIndex(of: action) ?? 0
         action = actions[(index + step + actions.count) % actions.count]
         return .handled

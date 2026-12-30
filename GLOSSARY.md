@@ -27,3 +27,7 @@ _Avoid_: Reinício, extensão
 **Limpeza**:
 Período em que o teclado fica bloqueado para ser limpo. Acaba quando o usuário desbloqueia com o mouse ou quando chega ao limite de tempo.
 _Avoid_: Bloqueio de teclado, modo limpeza
+
+**Cópia fixada**:
+Cópia que o usuário marcou pra ficar no histórico. Não conta nos limites, vai pro disco e só sai quando ele desafixa ou remove.
+_Avoid_: Favorito

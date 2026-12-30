@@ -2,7 +2,7 @@ import Foundation
 import ImageIO
 
 /// Uma cópia guardada no histórico.
-enum Clip {
+enum Clip: Codable {
     /// `formats` são as versões formatadas do mesmo texto (tipo → dados).
     case text(String, formats: [String: Data])
     case image(ClipImage)
@@ -72,5 +72,27 @@ struct ClipImage {
         self.width = width
         self.height = height
         self.thumbnail = thumbnail
+    }
+}
+
+/// Só os dados originais são salvos. O resto sai deles de novo.
+extension ClipImage: Codable {
+    private enum CodingKeys: CodingKey {
+        case type, data
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let data = try container.decode(Data.self, forKey: .data)
+        guard let image = ClipImage(type: try container.decode(String.self, forKey: .type), data: data) else {
+            throw DecodingError.dataCorruptedError(forKey: .data, in: container, debugDescription: "imagem ilegível")
+        }
+        self = image
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(type, forKey: .type)
+        try container.encode(data, forKey: .data)
     }
 }
