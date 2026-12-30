@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Janela de ajustes: barra lateral com a página geral, os fixes e o Sobre e, ao lado, a página selecionada.
+/// Janela de ajustes: barra lateral com as páginas do app, separadas dos fixes, e, ao lado, a página selecionada.
 final class SettingsWindow {
     private let fixes: [Fix]
     private let checkForUpdates: () -> Void
@@ -61,11 +61,15 @@ private struct SettingsView: View {
     var body: some View {
         NavigationSplitView {
             List(selection: $navigation.selection) {
-                Label("General", systemImage: "gearshape").tag(SettingsPage.general)
-                ForEach(fixes, id: \.id) { fix in
-                    Label(fix.title, systemImage: fix.symbol).tag(SettingsPage.fix(id: fix.id))
+                Section {
+                    Label("General", systemImage: "gearshape").tag(SettingsPage.general)
+                    Label("About", systemImage: "info.circle").tag(SettingsPage.about)
                 }
-                Label("About", systemImage: "info.circle").tag(SettingsPage.about)
+                Section("Fixes") {
+                    ForEach(fixes, id: \.id) { fix in
+                        Label(fix.title, systemImage: fix.symbol).tag(SettingsPage.fix(id: fix.id))
+                    }
+                }
             }
             .navigationSplitViewColumnWidth(min: 180, ideal: 200, max: 260)
         } detail: {

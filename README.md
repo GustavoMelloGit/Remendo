@@ -181,7 +181,7 @@ Sources/Remendo/
 ├── AppDelegate.swift         menu bar icon and incoming links
 ├── Core/
 │   ├── Fix.swift               fix protocol + ActionMenuItem
-│   ├── SettingsWindow.swift    settings window (sidebar with General, the fixes and About)
+│   ├── SettingsWindow.swift    settings window (sidebar with General, About and the fixes)
 │   ├── GeneralSettingsView.swift  General page
 │   ├── AboutSettingsView.swift  About page: version, update check and project link
 │   ├── LaunchAtLogin.swift     opens Remendo at login

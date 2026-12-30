@@ -19,6 +19,7 @@
 /* Core/SettingsWindow.swift */
 "General" = "Geral";
 "About" = "Sobre";
+"Fixes" = "Consertos";
 
 /* Core/Panel */
 "Settings" = "Ajustes";
