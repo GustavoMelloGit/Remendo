@@ -11,6 +11,7 @@ enum Settings {
         static let glassTransparency = "general.glassTransparency"
         static let panelOrder = "general.panelOrder"
         static let hiddenPanelItems = "general.hiddenPanelItems"
+        static let hiddenMeters = "general.hiddenMeters"
         static let preferredBrowser = "linkRouter.preferredBrowserBundleID"
         static let routerEnabled = "linkRouter.enabled"
         static let windowMoverEnabled = "windowMover.enabled"
@@ -52,12 +53,14 @@ enum Settings {
         get {
             PanelArrangement(
                 order: (defaults.stringArray(forKey: Key.panelOrder) ?? []).map(PanelItem.init),
-                hidden: Set((defaults.stringArray(forKey: Key.hiddenPanelItems) ?? []).map(PanelItem.init))
+                hidden: Set((defaults.stringArray(forKey: Key.hiddenPanelItems) ?? []).map(PanelItem.init)),
+                hiddenMeters: Set((defaults.stringArray(forKey: Key.hiddenMeters) ?? []).compactMap(Meter.init))
             )
         }
         set {
             defaults.set(newValue.order.map(\.id), forKey: Key.panelOrder)
             defaults.set(newValue.hidden.map(\.id).sorted(), forKey: Key.hiddenPanelItems)
+            defaults.set(newValue.hiddenMeters.map(\.rawValue).sorted(), forKey: Key.hiddenMeters)
         }
     }
 

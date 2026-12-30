@@ -21,4 +21,23 @@ import Testing
         arrangement.hidden = []
         #expect(arrangement.visible([a, b, c]) == [c, b, a])
     }
+
+    @Test("esconder um medidor mantém os outros")
+    func hidesOneMeter() {
+        var arrangement = PanelArrangement()
+        arrangement.hide(.disk)
+        #expect(arrangement.visibleMeters == [.processor, .memory])
+        #expect(arrangement.visible([.meters]) == [.meters])
+        arrangement.show(.disk)
+        #expect(arrangement.visibleMeters == [.processor, .memory, .disk])
+    }
+
+    @Test("esconder o último medidor esconde o item, que volta com ele")
+    func hidingLastMeterHidesItem() {
+        var arrangement = PanelArrangement()
+        Meter.allCases.forEach { arrangement.hide($0) }
+        #expect(arrangement.visible([.meters]).isEmpty)
+        arrangement.hidden.remove(.meters)
+        #expect(arrangement.visibleMeters == [.disk])
+    }
 }

@@ -13,7 +13,7 @@ O que abre ao clicar no ícone do Remendo na barra de menu: medidores, uma linha
 _Avoid_: Popover, dropdown
 
 **Medidor**:
-Anel do painel que mostra quanto de um recurso do Mac está ocupado: processador, memória ou espaço no disco principal.
+Anel do painel que mostra quanto de um recurso do Mac está ocupado: processador, memória ou espaço no disco principal. Cada um pode ser escondido sozinho nos ajustes.
 _Avoid_: Indicador, gráfico
 
 **Sessão acordada**:
