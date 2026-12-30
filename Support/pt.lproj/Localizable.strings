@@ -1,6 +1,7 @@
 /* Português. A chave é o texto em inglês que está no código; sem tradução aqui, aparece ela. */
 
 /* Core/GeneralSettingsView.swift */
+"How Remendo starts and what its menu looks like." = "Como o Remendo inicia e como é o menu dele.";
 "Transparency" = "Transparência";
 "For the menu and floating windows. The middle is the macOS default." = "Vale pro menu e pras janelas flutuantes. No meio fica o padrão do macOS.";
 "Show in the menu" = "Mostrar no menu";
@@ -11,15 +12,14 @@
 "Open at login" = "Abrir ao iniciar sessão";
 
 /* Core/AboutSettingsView.swift */
-"Version %@" = "Versão %@";
+"Version" = "Versão";
 "Small fixes for everyday annoyances on your Mac." = "Pequenos consertos pros incômodos do dia a dia no Mac.";
 "Check for updates…" = "Procurar atualizações…";
-"View on GitHub" = "Ver no GitHub";
+"Source code" = "Código-fonte";
 
 /* Core/SettingsWindow.swift */
 "General" = "Geral";
 "About" = "Sobre";
-"Fixes" = "Consertos";
 
 /* Core/Panel */
 "Settings" = "Ajustes";

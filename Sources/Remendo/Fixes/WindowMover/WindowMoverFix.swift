@@ -7,6 +7,7 @@ final class WindowMoverFix: Fix {
     let id = "windowMover"
     let title = String(localized: "Move between displays")
     let symbol = "display.2"
+    let tint = Color.indigo
     let summary = String(localized: "A shortcut sends the frontmost window to the neighboring display, in the direction of the arrow.")
 
     static let defaultShortcuts: [Direction: Shortcut] = [

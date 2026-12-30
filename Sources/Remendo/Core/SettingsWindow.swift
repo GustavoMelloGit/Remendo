@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Janela de ajustes: barra lateral com as páginas do app, separadas dos fixes, e, ao lado, a página selecionada.
+/// Janela de ajustes: barra lateral com os fixes e, embaixo, as páginas do app; ao lado, a página selecionada.
 final class SettingsWindow {
     private let fixes: [Fix]
     private let checkForUpdates: () -> Void
@@ -29,13 +29,20 @@ final class SettingsWindow {
 
     private func makeWindow() -> NSWindow {
         let root = SettingsView(fixes: fixes, checkForUpdates: checkForUpdates, navigation: navigation)
-        let window = NSWindow(contentViewController: NSHostingController(rootView: root))
+        let host = NSHostingController(rootView: root)
+        if #available(macOS 14, *) {
+            // Senão o SwiftUI volta a mostrar o título quando a janela perde o foco.
+            host.sceneBridgingOptions = []
+        }
+        let window = NSWindow(contentViewController: host)
         window.title = "Remendo"
+        // Cada página já mostra o próprio nome no topo.
+        window.titleVisibility = .hidden
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
         window.toolbar = NSToolbar()
         window.toolbarStyle = .unified
         window.isReleasedWhenClosed = false
-        window.setContentSize(NSSize(width: 720, height: 560))
+        window.setContentSize(NSSize(width: 740, height: 580))
         window.center()
         window.setFrameAutosaveName("Ajustes")
         return window
@@ -62,16 +69,17 @@ private struct SettingsView: View {
         NavigationSplitView {
             List(selection: $navigation.selection) {
                 Section {
-                    Label("General", systemImage: "gearshape").tag(SettingsPage.general)
-                    Label("About", systemImage: "info.circle").tag(SettingsPage.about)
-                }
-                Section("Fixes") {
                     ForEach(fixes, id: \.id) { fix in
-                        Label(fix.title, systemImage: fix.symbol).tag(SettingsPage.fix(id: fix.id))
+                        row(Text(fix.title), symbol: fix.symbol, tint: fix.tint)
+                            .tag(SettingsPage.fix(id: fix.id))
                     }
                 }
+                Section {
+                    row(Text("General"), symbol: "gearshape.fill", tint: .gray).tag(SettingsPage.general)
+                    row(Text("About"), symbol: "info", tint: .gray).tag(SettingsPage.about)
+                }
             }
-            .navigationSplitViewColumnWidth(min: 180, ideal: 200, max: 260)
+            .navigationSplitViewColumnWidth(min: 200, ideal: 220, max: 260)
         } detail: {
             Form {
                 switch navigation.selection {
@@ -79,7 +87,7 @@ private struct SettingsView: View {
                     GeneralSettingsView(fixes: fixes)
                 case let .fix(id):
                     if let fix = fixes.first(where: { $0.id == id }) {
-                        FixHeader(fix: fix)
+                        SettingsHeader(symbol: fix.symbol, tint: fix.tint, title: fix.title, summary: fix.summary)
                         fix.settingsView()
                     }
                 case .about:
@@ -90,32 +98,14 @@ private struct SettingsView: View {
             }
             .formStyle(.grouped)
         }
-        .frame(minWidth: 640, minHeight: 460)
+        .frame(minWidth: 660, minHeight: 460)
     }
-}
 
-/// Topo dos ajustes de cada fix, no estilo dos Ajustes do Sistema.
-private struct FixHeader: View {
-    let fix: Fix
-
-    var body: some View {
-        Section {
-            HStack(spacing: 12) {
-                Image(systemName: fix.symbol)
-                    .font(.system(size: 22, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 44, height: 44)
-                    .background(Color.accentColor.gradient, in: RoundedRectangle(cornerRadius: 10))
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(fix.title)
-                        .font(.headline)
-                    Text(fix.summary)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .padding(.vertical, 4)
+    private func row(_ title: Text, symbol: String, tint: Color) -> some View {
+        Label {
+            title
+        } icon: {
+            SymbolTile(symbol: symbol, tint: tint, size: 20)
         }
     }
 }

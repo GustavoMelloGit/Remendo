@@ -9,18 +9,8 @@ struct GeneralSettingsView: View {
     @State private var launchesAtLogin = LaunchAtLogin.isEnabled
 
     var body: some View {
-        if MenuGlassTuner.isSupported {
-            Section {
-                Slider(value: $transparency, in: 0...1) {
-                    Caption("Transparency", detail: "For the menu and floating windows. The middle is the macOS default.")
-                }
-            }
-        }
-        Section {
-            PanelArrangementList(fixes: fixes)
-        } header: {
-            Caption("Show in the menu", detail: "Drag to reorder. Hiding a fix doesn't turn it off.")
-        }
+        SettingsHeader(symbol: "gearshape.fill", tint: .gray, title: String(localized: "General"),
+                       summary: String(localized: "How Remendo starts and what its menu looks like."))
         Section {
             Toggle("Open at login", isOn: Binding {
                 launchesAtLogin
@@ -38,6 +28,18 @@ struct GeneralSettingsView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             // Também dá pra mudar nos Ajustes do Sistema, fora daqui.
             refresh()
+        }
+        if MenuGlassTuner.isSupported {
+            Section {
+                Slider(value: $transparency, in: 0...1) {
+                    Caption("Transparency", detail: "For the menu and floating windows. The middle is the macOS default.")
+                }
+            }
+        }
+        Section {
+            PanelArrangementList(fixes: fixes)
+        } header: {
+            Caption("Show in the menu", detail: "Drag to reorder. Hiding a fix doesn't turn it off.")
         }
     }
 

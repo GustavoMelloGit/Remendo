@@ -16,21 +16,25 @@ struct AboutSettingsView: View {
                     .accessibilityHidden(true)
                 Text(verbatim: "Remendo")
                     .font(.title.bold())
-                if let version {
-                    Text("Version \(version)")
-                        .foregroundStyle(.secondary)
-                        .textSelection(.enabled)
-                }
                 Text("Small fixes for everyday annoyances on your Mac.")
+                    .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
-                    .padding(.top, 8)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
         }
         Section {
-            Button("Check for updates…", action: checkForUpdates)
-            Link("View on GitHub", destination: URL(string: "https://github.com/GustavoMelloGit/Remendo")!)
+            LabeledContent("Version") {
+                HStack(spacing: 12) {
+                    if let version {
+                        Text(version).textSelection(.enabled)
+                    }
+                    Button("Check for updates…", action: checkForUpdates)
+                }
+            }
+            LabeledContent("Source code") {
+                Link("GitHub", destination: URL(string: "https://github.com/GustavoMelloGit/Remendo")!)
+            }
         }
     }
 }
