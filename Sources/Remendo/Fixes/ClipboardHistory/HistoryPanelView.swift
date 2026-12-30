@@ -11,10 +11,14 @@ struct HistoryPanelView: View {
     @Namespace private var highlight
     @State private var isShown = false
 
+    /// Vale em cada item, e não no painel todo: em volta da lista, a escala desloca a rolagem e corta a primeira borda.
+    private var openingScale: CGFloat { isShown ? 1 : 0.92 }
+
     var body: some View {
         let entries = model.browser.visible
         VStack(spacing: 8) {
             SearchBar(model: model)
+                .scaleEffect(openingScale)
                 .padding(.horizontal, 10)
 
             if entries.isEmpty {
@@ -22,6 +26,7 @@ struct HistoryPanelView: View {
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, minHeight: 48)
                     .glass(cornerRadius: 23)
+                    .scaleEffect(openingScale)
                     .padding(.horizontal, 10)
             } else {
                 list(entries)
@@ -31,7 +36,6 @@ struct HistoryPanelView: View {
         .font(.system(size: 13.5))
         .padding(.vertical, 10)
         .frame(width: Self.width)
-        .scaleEffect(isShown ? 1 : 0.92)
         .onAppear {
             withAnimation(HistoryPanelModel.animation) { isShown = true }
         }
@@ -40,7 +44,7 @@ struct HistoryPanelView: View {
     private func list(_ entries: [HistoryEntry]) -> some View {
         ScrollViewReader { proxy in
             ScrollView(showsIndicators: false) {
-                VStack(spacing: 8) {
+                VStack(spacing: 6) {
                     ForEach(entries) { entry in
                         let isSelected = entry.id == model.browser.selectedID
                         VStack(spacing: 5) {
@@ -51,15 +55,16 @@ struct HistoryPanelView: View {
                             }
                             if isSelected { actions(for: entry) }
                         }
+                        .scaleEffect(openingScale)
+                        // Espaço pra borda não ser cortada pela rolagem. Fica antes do id pro scrollTo contar com ele.
+                        .padding(.vertical, 1)
                         .id(entry.id)
                         .transition(.scale(scale: 0.9).combined(with: .opacity))
                     }
                 }
                 .buttonStyle(PressStyle())
                 .focusable(false)
-                // Espaço pra borda não ser cortada pela rolagem.
                 .padding(.horizontal, 10)
-                .padding(.vertical, 1)
             }
             .onAppear { proxy.scrollTo(model.browser.selectedID) }
             .onChange(of: model.browser.selectedID) { id in
