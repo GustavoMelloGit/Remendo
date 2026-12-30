@@ -8,6 +8,7 @@ final class ClipboardHistoryFix: Fix {
     let id = "clipboardHistory"
     let title = String(localized: "Clipboard history")
     let symbol = "doc.on.clipboard"
+    let tint = Color.orange
     let summary = String(localized: "A shortcut shows the last \(ClipboardHistory.limit) things you copied. Choose one to paste it.")
 
     static let defaultShortcut = Shortcut(keyCode: kVK_ANSI_V, modifiers: [.control, .command], key: "V")

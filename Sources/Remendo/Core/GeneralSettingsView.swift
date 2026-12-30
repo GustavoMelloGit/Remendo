@@ -4,24 +4,14 @@ import SwiftUI
 /// Ajustes do app, que não são de nenhum fix.
 struct GeneralSettingsView: View {
     let fixes: [Fix]
-    let checkForUpdates: () -> Void
 
     @AppStorage(Settings.Key.glassTransparency) private var transparency = GlassTransparency.system
     @State private var launchesAtLogin = LaunchAtLogin.isEnabled
+    @State private var language = Settings.language
 
     var body: some View {
-        if MenuGlassTuner.isSupported {
-            Section {
-                Slider(value: $transparency, in: 0...1) {
-                    Caption("Transparency", detail: "For the menu and floating windows. The middle is the macOS default.")
-                }
-            }
-        }
-        Section {
-            PanelArrangementList(fixes: fixes)
-        } header: {
-            Caption("Show in the menu", detail: "Drag to reorder. Hiding a fix doesn't turn it off.")
-        }
+        SettingsHeader(symbol: "gearshape.fill", tint: .gray, title: String(localized: "General"),
+                       summary: String(localized: "How Remendo starts and what its menu looks like."))
         Section {
             Toggle("Open at login", isOn: Binding {
                 launchesAtLogin
@@ -34,17 +24,56 @@ struct GeneralSettingsView: View {
                 }
                 refresh()
             })
-            Button("Check for updates…", action: checkForUpdates)
+        }
+        Section {
+            Picker("Language", selection: Binding {
+                language
+            } set: { chosen in
+                Settings.language = chosen
+                refresh()
+            }) {
+                ForEach(AppLanguage.allCases, id: \.self) { option in
+                    option.name.map { Text(verbatim: $0) } ?? Text("Same as the Mac")
+                }
+            }
+            if language.needsReopening(running: .running, systemPreferences: Settings.systemLanguages) {
+                LabeledContent {
+                    Button("Reopen") {
+                        do {
+                            try Relauncher.relaunch()
+                        } catch {
+                            NSLog("Remendo: %@", String(describing: error))
+                            NSSound.beep()
+                        }
+                    }
+                } label: {
+                    Caption("Reopen Remendo to change the language",
+                            detail: "This erases the copies you haven't pinned and ends the Keep awake session.")
+                }
+            }
         }
         .onAppear(perform: refresh)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             // Também dá pra mudar nos Ajustes do Sistema, fora daqui.
             refresh()
         }
+        if MenuGlassTuner.isSupported {
+            Section {
+                Slider(value: $transparency, in: 0...1) {
+                    Caption("Transparency", detail: "For the menu and floating windows. The middle is the macOS default.")
+                }
+            }
+        }
+        Section {
+            PanelArrangementList(fixes: fixes)
+        } header: {
+            Caption("Show in the menu", detail: "Drag to reorder. Hiding a fix doesn't turn it off.")
+        }
     }
 
     private func refresh() {
         launchesAtLogin = LaunchAtLogin.isEnabled
+        language = Settings.language
     }
 }
 

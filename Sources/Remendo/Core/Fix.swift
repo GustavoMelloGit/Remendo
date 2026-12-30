@@ -14,6 +14,9 @@ protocol Fix: AnyObject {
     /// SF Symbol do fix.
     var symbol: String { get }
 
+    /// Cor do ícone nos ajustes. Cada fix tem a sua, pra ser achado de relance.
+    var tint: Color { get }
+
     /// Uma frase explicando o que o fix faz. Aparece no topo dos ajustes.
     var summary: String { get }
 

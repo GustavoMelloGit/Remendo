@@ -28,6 +28,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem = item
 
         NSApp.mainMenu = Self.makeMainMenu()
+
+        if Relauncher.wasRelaunched {
+            settingsWindow.show()
+        }
     }
 
     func applicationWillTerminate(_ notification: Notification) {

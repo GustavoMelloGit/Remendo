@@ -6,6 +6,7 @@ final class KeyboardCleaningFix: Fix {
     let id = "keyboardCleaning"
     let title = String(localized: "Keyboard cleaning")
     let symbol = "keyboard"
+    let tint = Color.teal
     let summary = String(localized: "Locks the keyboard so you can wipe it without typing anything.")
 
     /// Em minutos.

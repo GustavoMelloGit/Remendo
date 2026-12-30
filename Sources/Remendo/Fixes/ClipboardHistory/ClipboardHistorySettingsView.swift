@@ -13,6 +13,14 @@ struct ClipboardHistorySettingsView: View {
 
     var body: some View {
         Group {
+            if !isTrusted {
+                PermissionNotice(title: "Pasting straight from the history isn't enabled",
+                                 detail: "Allow Remendo to use Accessibility to enable it.",
+                                 button: "Enable") {
+                    Accessibility.requestAccess()
+                }
+            }
+
             Section {
                 Toggle(isOn: $enabled) {
                     Caption("Remember what I copy",
@@ -20,25 +28,6 @@ struct ClipboardHistorySettingsView: View {
                 }
                 Button("Clear history") {
                     fix.clearHistory()
-                }
-            }
-
-            Section("Accessibility") {
-                if isTrusted {
-                    Label {
-                        Text("Remendo can paste for you")
-                    } icon: {
-                        Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-                    }
-                } else {
-                    LabeledContent {
-                        Button("Allow…") {
-                            Accessibility.requestAccess()
-                        }
-                    } label: {
-                        Caption("Remendo can't paste for you",
-                                detail: "What you choose is only copied, and you paste it with ⌘V.")
-                    }
                 }
             }
 

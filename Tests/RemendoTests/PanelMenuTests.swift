@@ -47,6 +47,7 @@ private final class FakeFix: Fix {
     let id: String
     let title = "Fix"
     let symbol = "bandage"
+    let tint = Color.accentColor
     let summary = ""
 
     init(id: String) {
