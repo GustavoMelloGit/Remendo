@@ -44,20 +44,23 @@ enum Meter: String, CaseIterable {
 /// As leituras dos medidores. Só mede com o painel aberto, e só o que aparece nele.
 final class MetersModel: ObservableObject {
     private static let interval: TimeInterval = 2
-    /// O uso do processador é a diferença entre duas leituras, então a segunda vem logo depois de abrir.
+    /// O uso do processador e o da GPU são a diferença entre duas leituras, então a segunda vem logo depois de abrir.
     private static let firstInterval: TimeInterval = 0.4
 
     /// Medidor sem leitura fica de fora.
     @Published private(set) var usages: [Meter: ResourceUsage] = [:]
 
     private var ticks: ProcessorTicks?
+    private var graphicsTime: GraphicsTime?
+    private lazy var graphicsCounter = GraphicsCounter()
     private var timer: Timer?
 
     func start(_ meters: [Meter]) {
         stop()
-        // O último uso do processador fica na tela até sair o novo. Já a leitura antiga não serve
-        // de base, porque daria a média de todo o tempo com o painel fechado.
+        // O último uso fica na tela até sair o novo. Já a leitura antiga não serve de base, porque daria
+        // a média de todo o tempo com o painel fechado.
         ticks = nil
+        graphicsTime = nil
         read(meters)
         let timer = Timer(fire: Date(timeIntervalSinceNow: Self.firstInterval), interval: Self.interval, repeats: true) {
             [weak self] _ in self?.read(meters)
@@ -76,7 +79,7 @@ final class MetersModel: ObservableObject {
         for meter in meters {
             switch meter {
             case .processor: usages[meter] = readProcessor() ?? usages[meter]
-            case .graphics: usages[meter] = .graphics()
+            case .graphics: usages[meter] = readGraphics() ?? usages[meter]
             case .memory: usages[meter] = .memory()
             case .disk: usages[meter] = .disk()
             }
@@ -88,6 +91,14 @@ final class MetersModel: ObservableObject {
         defer { ticks = current }
         guard let current, let ticks else { return nil }
         return current.usage(since: ticks)
+    }
+
+    private func readGraphics() -> ResourceUsage? {
+        guard let graphicsCounter else { return .instantGraphics() }
+        let current = graphicsCounter.current()
+        defer { graphicsTime = current }
+        guard let current, let graphicsTime else { return nil }
+        return current.usage(since: graphicsTime)
     }
 }
 

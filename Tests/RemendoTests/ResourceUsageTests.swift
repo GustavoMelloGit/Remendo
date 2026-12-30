@@ -42,3 +42,18 @@ struct ProcessorTicksTests {
         #expect(ticks.usage(since: ticks) == nil)
     }
 }
+
+struct GraphicsTimeTests {
+    @Test("o uso é o tempo fora do estado desligado, em qualquer frequência")
+    func usage() {
+        let before = GraphicsTime(residencies: [("OFF", 9000), ("P1", 500), ("P2", 500)])
+        let after = GraphicsTime(residencies: [("OFF", 9070), ("P1", 520), ("P2", 510)])
+        #expect(after.usage(since: before)?.percent == 30)
+    }
+
+    @Test("sem tempo entre as leituras não há uso pra mostrar")
+    func noInterval() {
+        let time = GraphicsTime(idle: 1, total: 2)
+        #expect(time.usage(since: time) == nil)
+    }
+}
